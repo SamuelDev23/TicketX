@@ -12,7 +12,7 @@ USE gestion_entradas;
 
 -- ---------------------------------------------------------
 -- 1. USUARIOS
--- Compradores, personal de acceso y coordinadores.
+-- Compradores y personal de acceso.
 -- La contraseña debe almacenarse siempre como hash.
 -- ---------------------------------------------------------
 CREATE TABLE IF NOT EXISTS usuarios (
@@ -22,8 +22,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
     correo VARCHAR(150) NOT NULL,
     dni VARCHAR(15) NULL,
     password VARCHAR(255) NOT NULL,
-    rol ENUM('usuario', 'empleado')
-        NOT NULL DEFAULT 'comprador',
+    rol ENUM('usuario', 'empleado'),
     created_at TIMESTAMP NULL DEFAULT NULL,
     updated_at TIMESTAMP NULL DEFAULT NULL,
 
@@ -38,9 +37,7 @@ CREATE TABLE IF NOT EXISTS eventos (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(150) NOT NULL,
     descripcion TEXT NULL,
-    lugar VARCHAR(200) NOT NULL,
-    fecha_inicio DATETIME NOT NULL,
-    fecha_fin DATETIME NOT NULL,
+    fecha DATETIME NOT NULL,
     created_at TIMESTAMP NULL DEFAULT NULL,
     updated_at TIMESTAMP NULL DEFAULT NULL,
 

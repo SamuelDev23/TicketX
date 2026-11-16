@@ -17,13 +17,13 @@ INSERT INTO usuarios
     (nombre, apellidos, correo, dni, password, rol, created_at, updated_at)
 VALUES
     ('Ana', 'Compradora Demo', 'comprador@ticketx.local', '11111111A',
-     '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'comprador', NOW(), NOW()),
+     '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'usuario', NOW(), NOW()),
     ('Carlos', 'Acceso Demo', 'acceso@ticketx.local', '22222222B',
-     '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'acceso', NOW(), NOW());
+     '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'empleado', NOW(), NOW());
 
 -- Evento de prueba
 INSERT INTO eventos
-    (nombre, descripcion, lugar, fecha_inicio, fecha_fin, created_at, updated_at)
+    (nombre, descripcion, lugar, fecha, created_at, updated_at)
 VALUES
     ('Concierto TicketX', 'Evento de prueba para validar entradas QR.',
      'Zaragoza', '2027-06-20 20:00:00', '2027-06-20 23:30:00',
