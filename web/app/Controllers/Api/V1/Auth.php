@@ -1,4 +1,3 @@
-
 <?php
 
 namespace App\Controllers\Api\V1;
@@ -46,7 +45,7 @@ class Auth extends BaseController
         if (
             !$usuario ||
             !password_verify($password, $usuario['password']) ||
-            $usuario['rol'] !== 'acceso'
+            $usuario['rol'] !== 'empleado'
         ) {
             return $this->response
                 ->setStatusCode(401)
