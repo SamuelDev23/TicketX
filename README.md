@@ -1,6 +1,6 @@
 # Eventik
 
-TicketX es la base de una plataforma de gestión de tickets con una web, una app Android y un panel ERP para operaciones internas. El monorepo permite revisar juntos los cambios de la API y de sus clientes.
+Eventik es la base de una plataforma de gestión de tickets con una web, una app Android y un panel ERP para operaciones internas. El monorepo permite revisar juntos los cambios de la API y de sus clientes.
 
 ## Entradas del proyecto
 
