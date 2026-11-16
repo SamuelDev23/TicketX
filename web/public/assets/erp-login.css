@@ -1,0 +1,314 @@
+@font-face {
+    font-family: "Inter";
+    src: url("fonts/InterVariable.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+:root {
+    color: #11133b;
+    font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-synthesis: none;
+    font-size: 14px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+.erp-auth-page {
+    min-width: 20rem;
+    min-height: 100vh;
+    min-height: 100svh;
+    background:
+        radial-gradient(circle at -4% -8%, rgba(132, 83, 255, 0.07) 0 19%, transparent 19.2%),
+        radial-gradient(circle at 108% 111%, rgba(120, 74, 255, 0.065) 0 27%, transparent 27.2%),
+        linear-gradient(135deg, #fbfaff 0%, #f7f5ff 54%, #fbfaff 100%);
+}
+
+.erp-auth-page::before,
+.erp-auth-page::after {
+    position: fixed;
+    z-index: 0;
+    width: 34rem;
+    height: 34rem;
+    border: 1px solid rgba(91, 38, 255, 0.035);
+    border-radius: 50%;
+    content: "";
+    pointer-events: none;
+}
+
+.erp-auth-page::before {
+    top: -25rem;
+    left: -19rem;
+}
+
+.erp-auth-page::after {
+    right: -20rem;
+    bottom: -25rem;
+}
+
+.erp-auth-shell {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    min-height: 100vh;
+    min-height: 100svh;
+    place-items: center;
+    padding: 2rem 1.25rem;
+}
+
+.login-card {
+    width: min(100%, 34rem);
+    padding: clamp(2.4rem, 7vw, 4rem) clamp(1.5rem, 7vw, 3.7rem) clamp(2rem, 6vw, 3rem);
+    border: 1px solid #ded9f3;
+    border-radius: 1.1rem;
+    background: rgba(255, 255, 255, 0.78);
+    box-shadow: 0 1.5rem 4rem rgba(47, 24, 112, 0.06);
+    backdrop-filter: blur(18px);
+}
+
+.brand-lockup {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.brand-mark {
+    width: 4.4rem;
+    height: 4.4rem;
+    margin-bottom: 0.4rem;
+    overflow: visible;
+    fill: none;
+    stroke: #5b16ff;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 3.4;
+    transform: rotate(-5deg);
+}
+
+.brand-lockup h1 {
+    margin: 0;
+    color: #12143f;
+    font-size: clamp(1.75rem, 7vw, 2.3rem);
+    font-weight: 750;
+    letter-spacing: -0.045em;
+    line-height: 1.1;
+}
+
+.brand-lockup strong {
+    color: #5b16ff;
+    font-weight: 500;
+}
+
+.login-intro {
+    margin: 0.75rem 0 2rem;
+    color: #70718a;
+    font-size: 0.95rem;
+    text-align: center;
+}
+
+.login-form {
+    display: grid;
+    gap: 0.55rem;
+}
+
+.field-group {
+    display: grid;
+}
+
+.field-group label {
+    margin-bottom: 0.45rem;
+    font-size: 0.86rem;
+    font-weight: 600;
+}
+
+.input-shell {
+    display: flex;
+    min-height: 3.25rem;
+    align-items: center;
+    border: 1px solid #d9d6eb;
+    border-radius: 0.65rem;
+    background: rgba(255, 255, 255, 0.58);
+    transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.input-shell:focus-within {
+    border-color: #6c34ff;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(91, 22, 255, 0.1);
+}
+
+.input-shell.has-error {
+    border-color: #d33c68;
+}
+
+.input-shell > svg,
+.password-toggle svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: #514d87;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.55;
+}
+
+.input-shell > svg {
+    flex: 0 0 auto;
+    margin-left: 1rem;
+}
+
+.input-shell input {
+    width: 100%;
+    min-width: 0;
+    padding: 0.85rem 0.9rem;
+    border: 0;
+    outline: 0;
+    color: #11133b;
+    background: transparent;
+    font-size: 0.9rem;
+}
+
+.input-shell input::placeholder {
+    color: #9a9ab0;
+    opacity: 1;
+}
+
+.password-toggle {
+    display: grid;
+    flex: 0 0 2.8rem;
+    height: 2.75rem;
+    border: 0;
+    place-items: center;
+    color: #514d87;
+    background: transparent;
+    cursor: pointer;
+}
+
+.password-toggle:hover svg {
+    stroke: #5b16ff;
+}
+
+.password-toggle:focus-visible,
+.login-button:focus-visible {
+    outline: 3px solid rgba(91, 22, 255, 0.24);
+    outline-offset: 2px;
+}
+
+.eye-closed,
+.password-toggle[aria-pressed="true"] .eye-open {
+    display: none;
+}
+
+.password-toggle[aria-pressed="true"] .eye-closed {
+    display: block;
+}
+
+.field-error {
+    min-height: 1.15rem;
+    margin: 0.25rem 0 0;
+    color: #bd214f;
+    font-size: 0.75rem;
+}
+
+.form-notice {
+    margin: -0.5rem 0 1.3rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid #e6d8a7;
+    border-radius: 0.6rem;
+    color: #635018;
+    background: #fff9df;
+    font-size: 0.82rem;
+}
+
+.login-button {
+    min-height: 3.3rem;
+    margin-top: 0.35rem;
+    border: 0;
+    border-radius: 0.65rem;
+    color: #fff;
+    background: linear-gradient(100deg, #6318ff 0%, #4b05f2 52%, #6417ff 100%);
+    box-shadow: 0 0.65rem 1.5rem rgba(85, 16, 245, 0.2);
+    font-weight: 650;
+    cursor: pointer;
+    transition: box-shadow 160ms ease, transform 160ms ease, filter 160ms ease;
+}
+
+.login-button:hover {
+    box-shadow: 0 0.8rem 1.7rem rgba(85, 16, 245, 0.27);
+    filter: brightness(1.04);
+    transform: translateY(-1px);
+}
+
+.login-button:active {
+    box-shadow: 0 0.35rem 0.8rem rgba(85, 16, 245, 0.2);
+    transform: translateY(0);
+}
+
+.permission-card {
+    text-align: center;
+}
+
+.permission-card h1 {
+    margin: 0.75rem 0 0.5rem;
+    color: #11133b;
+    font-size: clamp(1.75rem, 5vw, 2.4rem);
+}
+
+.permission-card p {
+    margin: 0 auto 1.5rem;
+    color: #72738d;
+}
+
+.permission-icon {
+    display: grid;
+    width: 4rem;
+    height: 4rem;
+    margin: 0 auto;
+    border-radius: 50%;
+    place-items: center;
+    color: #fff;
+    background: linear-gradient(135deg, #7622ff, #4b05f2);
+    font-size: 2rem;
+    font-weight: 800;
+}
+
+.permission-card form {
+    margin: 0;
+}
+
+.permission-link {
+    display: grid;
+    place-items: center;
+    text-decoration: none;
+}
+
+@media (max-width: 32rem) {
+    .erp-auth-shell {
+        padding: 1rem;
+    }
+
+    .login-card {
+        border-radius: 0.9rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}

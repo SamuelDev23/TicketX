@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
     correo VARCHAR(150) NOT NULL,
     dni VARCHAR(15) NULL,
     password VARCHAR(255) NOT NULL,
-    rol ENUM('usuario', 'empleado')
+    rol ENUM('comprador', 'acceso', 'coordinador')
         NOT NULL DEFAULT 'comprador',
     created_at TIMESTAMP NULL DEFAULT NULL,
     updated_at TIMESTAMP NULL DEFAULT NULL,
@@ -41,6 +41,7 @@ CREATE TABLE IF NOT EXISTS eventos (
     lugar VARCHAR(200) NOT NULL,
     fecha_inicio DATETIME NOT NULL,
     fecha_fin DATETIME NOT NULL,
+    estado ENUM('borrador', 'publicado') NOT NULL DEFAULT 'borrador',
     created_at TIMESTAMP NULL DEFAULT NULL,
     updated_at TIMESTAMP NULL DEFAULT NULL,
 

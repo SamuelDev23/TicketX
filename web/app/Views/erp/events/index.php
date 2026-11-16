@@ -1,0 +1,83 @@
+<?= $this->extend('layouts/ticketx') ?>
+
+<?= $this->section('title') ?>Eventos<?= $this->endSection() ?>
+
+<?= $this->section('content') ?>
+<section class="page-heading page-heading-actions">
+    <div><h1>Eventos</h1><p>Gestiona todos los eventos de la plataforma</p></div>
+    <button class="primary-button" type="button" data-event-create><span>＋</span> Nuevo evento</button>
+</section>
+
+<?php if ($success): ?><div class="alert alert-success" data-auto-dismiss><?= esc($success) ?></div><?php endif ?>
+<?php if ($error): ?><div class="alert alert-error"><?= esc($error) ?></div><?php endif ?>
+
+<section class="event-toolbar" aria-label="Herramientas de eventos">
+    <label class="search-box"><span>⌕</span><input type="search" placeholder="Buscar evento..." data-event-search></label>
+    <label class="filter-box"><span>▽</span><select data-event-filter><option value="">Todos los estados</option><option value="publicado">Publicados</option><option value="borrador">Borradores</option></select></label>
+</section>
+
+<section class="table-card">
+    <div class="responsive-table">
+        <table class="erp-table">
+            <thead><tr><th>Evento</th><th>Fecha</th><th>Ubicación</th><th>Tickets</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody>
+            <?php foreach ($events as $event): ?>
+                <tr data-event-row data-name="<?= esc(mb_strtolower($event['nombre']), 'attr') ?>" data-status="<?= esc($event['estado'], 'attr') ?>">
+                    <td><div class="event-cell"><span class="event-thumb theme-<?= ((int) $event['id'] % 5) + 1 ?>"><i></i></span><strong><?= esc($event['nombre']) ?></strong></div></td>
+                    <td><span class="cell-icon">▣</span> <?= esc(date('d/m/Y', strtotime($event['fecha_inicio']))) ?></td>
+                    <td><span class="cell-icon">⌖</span> <?= esc($event['lugar']) ?></td>
+                    <td><span class="cell-icon">◇</span> <?= number_format((int) $event['vendidos'], 0, ',', '.') ?> / <?= number_format((int) $event['capacidad'], 0, ',', '.') ?></td>
+                    <td><span class="status-pill status-<?= esc($event['estado'], 'attr') ?>"><?= $event['estado'] === 'publicado' ? 'Publicado' : 'Borrador' ?></span></td>
+                    <td>
+                        <div class="row-actions">
+                            <button type="button" data-event-view="<?= (int) $event['id'] ?>" aria-label="Ver <?= esc($event['nombre'], 'attr') ?>">◉</button>
+                            <button type="button" data-event-edit="<?= (int) $event['id'] ?>" aria-label="Editar <?= esc($event['nombre'], 'attr') ?>">✎</button>
+                            <form action="<?= esc(url_to('erp-events-delete', $event['id']), 'attr') ?>" method="post" data-delete-form>
+                                <?= csrf_field() ?><button class="danger" type="submit" aria-label="Eliminar <?= esc($event['nombre'], 'attr') ?>">♲</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            <?php endforeach ?>
+            </tbody>
+        </table>
+        <?php if ($events === []): ?><p class="empty-state table-empty">Todavía no hay eventos. Crea el primero.</p><?php endif ?>
+        <p class="empty-state table-empty" data-search-empty hidden>No hay eventos que coincidan con la búsqueda.</p>
+    </div>
+    <footer class="table-footer"><span>Mostrando <strong data-visible-count><?= count($events) ?></strong> de <?= count($events) ?> eventos</span><span class="pagination"><button disabled>‹</button><button class="is-current">1</button><button disabled>›</button></span></footer>
+</section>
+
+<script type="application/json" id="events-data"><?= json_encode($events, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?></script>
+<?php if ($old !== []): ?><span data-reopen-event-form data-old-event="<?= esc(json_encode($old), 'attr') ?>" hidden></span><?php endif ?>
+<?= $this->endSection() ?>
+
+<?= $this->section('modals') ?>
+<dialog class="erp-modal detail-modal" id="event-detail-modal">
+    <div class="modal-header"><h2>Detalle del evento</h2><button type="button" data-modal-close aria-label="Cerrar">×</button></div>
+    <div class="detail-grid">
+        <div class="detail-hero"><span class="event-cover" data-detail-cover><i></i></span><h3 data-detail-name></h3><span class="status-pill" data-detail-status></span><p data-detail-description></p></div>
+        <div class="detail-info"><h3>Información del evento</h3>
+            <dl><div><dt>▣ Fecha</dt><dd data-detail-date></dd></div><div><dt>⌖ Ubicación</dt><dd data-detail-location></dd></div><div><dt>◇ Tickets vendidos</dt><dd data-detail-tickets></dd></div><div><dt>♙ Usuarios registrados</dt><dd data-detail-users></dd></div><div><dt>▤ Empleados asignados</dt><dd data-detail-employees></dd></div></dl>
+        </div>
+    </div>
+    <div class="modal-actions"><button class="secondary-button" type="button" data-detail-edit>✎ Editar evento</button><button class="primary-button" type="button" data-modal-close>Cerrar</button></div>
+</dialog>
+
+<dialog class="erp-modal form-modal" id="event-form-modal">
+    <form method="post" action="<?= esc(url_to('erp-events-create'), 'attr') ?>" data-event-form>
+        <?= csrf_field() ?>
+        <div class="modal-header"><h2 data-form-title>Nuevo evento</h2><button type="button" data-modal-close aria-label="Cerrar">×</button></div>
+        <div class="modal-tabs" aria-label="Secciones del evento"><span class="is-active">▣ Información general</span><span>◇ Tickets</span><span>♙ Equipo</span><span>⚙ Avanzado</span></div>
+        <div class="event-form-grid">
+            <label>Nombre del evento <b>*</b><input name="nombre" maxlength="150" required></label>
+            <label>Ubicación <b>*</b><input name="lugar" maxlength="200" required></label>
+            <label class="span-row">Descripción <b>*</b><textarea name="descripcion" rows="4" maxlength="2000" required></textarea></label>
+            <label>Fecha de inicio <b>*</b><input name="fecha_inicio" type="datetime-local" required></label>
+            <label>Fecha de fin <b>*</b><input name="fecha_fin" type="datetime-local" required></label>
+            <label>Capacidad total <b>*</b><input name="capacidad" type="number" min="1" required></label>
+            <label>Estado <b>*</b><select name="estado" required><option value="publicado">Publicado</option><option value="borrador">Borrador</option></select></label>
+        </div>
+        <div class="modal-actions"><button class="secondary-button" type="button" data-modal-close>Cancelar</button><button class="primary-button" type="submit">Guardar cambios</button></div>
+    </form>
+</dialog>
+<?= $this->endSection() ?>

@@ -3,18 +3,50 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= esc($this->renderSection('title')) ?> | TicketX</title>
+    <meta name="theme-color" content="#18084a">
+    <title><?= esc($this->renderSection('title')) ?> | TicketX ERP</title>
     <link rel="stylesheet" href="<?= esc(base_url('assets/ticketx.css'), 'attr') ?>">
+    <script src="<?= esc(base_url('assets/erp.js'), 'attr') ?>" defer></script>
 </head>
-<body>
-    <header>
-        <nav aria-label="Navegación principal">
-            <a class="brand" href="<?= esc(url_to('home'), 'attr') ?>">TicketX</a>
-            <a href="<?= esc(url_to('erp'), 'attr') ?>">ERP</a>
-        </nav>
-    </header>
-    <main>
-        <?= $this->renderSection('content') ?>
-    </main>
+<?php
+    $section = service('uri')->getSegment(2) ?: 'dashboard';
+    $initial = mb_strtoupper(mb_substr((string) session()->get('user_name'), 0, 1));
+?>
+<body class="erp-body">
+    <div class="erp-shell">
+        <aside class="erp-sidebar" id="erp-sidebar">
+            <a class="erp-logo" href="<?= esc(url_to('erp-dashboard'), 'attr') ?>" aria-label="TicketX ERP">
+                <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M15 20 42 8l5 10a8 8 0 0 0 6 14l4 9-27 12-5-10a8 8 0 0 0-6-14l-4-9Z"/><path d="m23 23 18-8 3 6-18 8-3-6Zm7 15 18-8 3 6-18 8-3-6Z"/></svg>
+                <span>TicketX <strong>ERP</strong></span>
+            </a>
+            <nav class="erp-nav" aria-label="Navegación ERP">
+                <a class="<?= $section === 'dashboard' ? 'is-active' : '' ?>" href="<?= esc(url_to('erp-dashboard'), 'attr') ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5v8a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-8Z"/></svg><span>Dashboard</span></a>
+                <a class="<?= $section === 'eventos' ? 'is-active' : '' ?>" href="<?= esc(url_to('erp-events'), 'attr') ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v3m14-3v3M4 9h16M5 6h14a1 1 0 0 1 1 1v13H4V7a1 1 0 0 1 1-1Z"/><path d="M8 13h3m2 0h3m-8 4h3"/></svg><span>Eventos</span></a>
+                <a class="<?= $section === 'tickets' ? 'is-active' : '' ?>" href="<?= esc(url_to('erp-tickets'), 'attr') ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 15-6 3 7a3 3 0 0 0-2 5l1 3-15 6-1-3a3 3 0 0 0-2-5L1 13l2-4Z"/><path d="m9 9 2 5m2-7 2 5"/></svg><span>Tickets</span></a>
+                <a class="<?= $section === 'empleados' ? 'is-active' : '' ?>" href="<?= esc(url_to('erp-employees'), 'attr') ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a5 5 0 0 1 10 0v2m2-14a3 3 0 0 1 0 5.8M16 14a5 5 0 0 1 5 5v1"/></svg><span>Empleados</span></a>
+            </nav>
+            <p class="sidebar-caption">Gestión inteligente de eventos</p>
+        </aside>
+
+        <div class="erp-workspace">
+            <header class="erp-topbar">
+                <button class="mobile-menu" type="button" data-sidebar-toggle aria-controls="erp-sidebar" aria-expanded="false" aria-label="Abrir menú"><span></span><span></span><span></span></button>
+                <div class="topbar-actions">
+                    <button class="icon-button" type="button" aria-label="Notificaciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg></button>
+                    <details class="profile-menu">
+                        <summary><span class="avatar"><?= esc($initial ?: 'A') ?></span><span class="profile-name"><?= esc((string) session()->get('user_name')) ?></span><span class="chevron">⌄</span></summary>
+                        <div class="profile-popover">
+                            <strong><?= esc((string) session()->get('user_name')) ?></strong>
+                            <small><?= esc((string) session()->get('user_email')) ?></small>
+                            <form action="<?= esc(url_to('erp-logout'), 'attr') ?>" method="post"><?= csrf_field() ?><button type="submit">Cerrar sesión</button></form>
+                        </div>
+                    </details>
+                </div>
+            </header>
+            <main class="erp-main"><?= $this->renderSection('content') ?></main>
+        </div>
+    </div>
+    <div class="sidebar-backdrop" data-sidebar-toggle></div>
+    <?= $this->renderSection('modals') ?>
 </body>
 </html>

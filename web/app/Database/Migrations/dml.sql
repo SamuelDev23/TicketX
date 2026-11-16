@@ -9,7 +9,9 @@ USE gestion_entradas;
 -- Usuarios de prueba:
 -- Comprador: comprador@ticketx.local
 -- Personal de acceso: acceso@ticketx.local
--- Contraseña de ambos: TicketX123!
+-- Administrador ERP: admin@ticketx.local
+-- Contraseña de comprador y acceso: TicketX123!
+-- Contraseña de administrador: AdminTicketX2026!
 -- IMPORTANTE: son cuentas ficticias para desarrollo local.
 -- Cambia estas credenciales y hashes antes de cualquier uso real.
 
@@ -17,17 +19,19 @@ INSERT INTO usuarios
     (nombre, apellidos, correo, dni, password, rol, created_at, updated_at)
 VALUES
     ('Ana', 'Compradora Demo', 'comprador@ticketx.local', '11111111A',
-     '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'comprador', NOW(), NOW()),
+     '$2y$10$m/UeD7P9/7P6rc8W2Es.DexfLfS19XiLpxMRmRJHNCw2Fehdmxobe', 'comprador', NOW(), NOW()),
     ('Carlos', 'Acceso Demo', 'acceso@ticketx.local', '22222222B',
-     '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'acceso', NOW(), NOW());
+     '$2y$10$m/UeD7P9/7P6rc8W2Es.DexfLfS19XiLpxMRmRJHNCw2Fehdmxobe', 'acceso', NOW(), NOW()),
+    ('Admin', 'TicketX', 'admin@ticketx.local', '99999999R',
+     '$2y$10$TD9Zdhk4pC6YI9n.Vpc/Vev3QzmI483VoXlmC1OW7KtlRd55bPG4y', 'coordinador', NOW(), NOW());
 
 -- Evento de prueba
 INSERT INTO eventos
-    (nombre, descripcion, lugar, fecha_inicio, fecha_fin, created_at, updated_at)
+    (nombre, descripcion, lugar, fecha_inicio, fecha_fin, estado, created_at, updated_at)
 VALUES
     ('Concierto TicketX', 'Evento de prueba para validar entradas QR.',
      'Zaragoza', '2027-06-20 20:00:00', '2027-06-20 23:30:00',
-     NOW(), NOW());
+     'publicado', NOW(), NOW());
 
 -- Tipos de entrada del evento (evento_id = 1 si la BD está recién creada)
 INSERT INTO tipos_entrada
