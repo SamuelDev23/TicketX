@@ -1,0 +1,10 @@
+# Configuración local y credenciales
+.env
+.env.*
+!.env.example
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+*.jks
+*.keystore
