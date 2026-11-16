@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS eventos (
     created_at TIMESTAMP NULL DEFAULT NULL,
     updated_at TIMESTAMP NULL DEFAULT NULL,
 
-    INDEX idx_eventos_fecha_inicio (fecha_inicio)
+    INDEX idx_eventos_fecha_inicio (fecha)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------
