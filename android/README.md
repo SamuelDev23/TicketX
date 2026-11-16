@@ -1,10 +1,10 @@
 # TicketX Android
 
-Abre esta carpeta (`apps/android`) como proyecto en Android Studio. La aplicación es nativa en Kotlin y usa el Gradle Wrapper del repositorio.
+Abre esta carpeta (`android`) como proyecto en Android Studio. La aplicación es nativa en Kotlin y usa el Gradle Wrapper del repositorio.
 
 ## Requisitos y compilación
 
-Usa JDK 17 o 21, instala Android SDK Platform 36 y selecciona un emulador o dispositivo con API 24 o superior. Desde `apps/android`, ejecuta:
+Usa JDK 17 o 21, instala Android SDK Platform 36 y selecciona un emulador o dispositivo con API 24 o superior. Desde `android`, ejecuta:
 
 ```sh
 ./gradlew :app:assembleDebug :app:lintDebug
@@ -26,4 +26,4 @@ En el emulador, `debug` usa `http://10.0.2.2:8080` para llegar al equipo anfitri
 - [`app/build.gradle.kts`](app/build.gradle.kts) fija las versiones y define la URL de la API por variante.
 - [`app/src/debug`](app/src/debug) permite HTTP hacia el anfitrión del emulador solo en compilaciones de depuración.
 
-[Vuelve a la arquitectura de TicketX](../../README.md).
+[Vuelve a la arquitectura de TicketX](../README.md).

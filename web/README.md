@@ -1,10 +1,10 @@
 # TicketX Web, API y ERP
 
-Abre esta carpeta (`apps/web`) para trabajar en CodeIgniter 4. Sirve tanto la web como el panel ERP y la API que consume la app Android.
+Abre esta carpeta (`web`) para trabajar en CodeIgniter 4. Sirve tanto la web como el panel ERP y la API que consume la app Android.
 
 ## Arranque local
 
-Se requiere PHP 8.2 o posterior, Composer 2 y las extensiones PHP `intl` y `mbstring`. Desde `apps/web`, ejecuta:
+Se requiere PHP 8.2 o posterior, Composer 2 y las extensiones PHP `intl` y `mbstring`. Desde `web`, ejecuta:
 
 ```sh
 composer install
@@ -30,4 +30,4 @@ Si necesitas cambiar la configuración local, copia `env` a `.env`. Configura `a
 
 El panel ERP inicial solo muestra información estática. Cuando se añadan operaciones o datos internos, sus rutas deberán usar autenticación y permisos.
 
-[Vuelve a la arquitectura de TicketX](../../README.md).
+[Vuelve a la arquitectura de TicketX](../README.md).

@@ -6,21 +6,20 @@ TicketX es la base de una plataforma de gestión de tickets con una web, una app
 
 | Si vas a trabajar en… | Abre | Guía |
 | --- | --- | --- |
-| Android | `apps/android` en Android Studio | [Android y Gradle](apps/android/README.md) |
-| Web, API o ERP | `apps/web` en tu editor PHP | [CodeIgniter 4 y ERP](apps/web/README.md) |
+| Android | `android` en Android Studio | [Android y Gradle](android/README.md) |
+| Web, API o ERP | `web` en tu editor PHP | [CodeIgniter 4 y ERP](web/README.md) |
 
 ## Arquitectura
 
 ```text
 TicketX/
-├── apps/
-│   ├── android/                 App nativa Kotlin y Gradle Wrapper
-│   │   └── app/src/             Pantalla principal y configuración por variante
-│   └── web/                     Aplicación CodeIgniter 4
-│       ├── app/Controllers/     Web, ERP y API v1
-│       ├── app/Views/           Portada y vistas del ERP
-│       ├── public/              Punto de entrada HTTP y archivos públicos
-│       └── tests/               Pruebas PHP
+├── android/                 App nativa Kotlin y Gradle Wrapper
+│   └── app/src/             Pantalla principal y configuración por variante
+├── web/                     Aplicación CodeIgniter 4
+│   ├── app/Controllers/     Web, ERP y API v1
+│   ├── app/Views/           Portada y vistas del ERP
+│   ├── public/              Punto de entrada HTTP y archivos públicos
+│   └── tests/               Pruebas PHP
 └── README.md
 ```
 
