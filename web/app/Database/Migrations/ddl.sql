@@ -108,6 +108,33 @@ CREATE TABLE IF NOT EXISTS entradas (
     INDEX idx_entradas_validacion (utilizada_at)
 ) ENGINE=InnoDB;
 
+
+-- ---------------------------------------------------------
+-- 5. TOKENS DE ACCESO
+-- Almacena los tokens de sesión de los empleados.
+-- Se guarda el hash del token, nunca el token original.
+-- ---------------------------------------------------------
+CREATE TABLE IF NOT EXISTS tokens_acceso (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    usuario_id BIGINT UNSIGNED NOT NULL,
+    token_hash CHAR(64) NOT NULL,
+    expires_at DATETIME NOT NULL,
+    revoked_at DATETIME NULL DEFAULT NULL,
+    created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT uq_tokens_acceso_hash UNIQUE (token_hash),
+
+    CONSTRAINT fk_tokens_acceso_usuario
+        FOREIGN KEY (usuario_id)
+        REFERENCES usuarios(id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE,
+
+    INDEX idx_tokens_acceso_usuario (usuario_id),
+    INDEX idx_tokens_acceso_caducidad (expires_at)
+) ENGINE=InnoDB;
+
+
 -- NOTA:
 -- Este archivo crea las cuatro tablas acordadas.
 -- La validación del QR deberá actualizar utilizada_at y
