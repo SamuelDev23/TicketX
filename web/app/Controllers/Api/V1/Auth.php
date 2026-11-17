@@ -7,6 +7,13 @@ use CodeIgniter\HTTP\ResponseInterface;
 
 class Auth extends BaseController
 {
+    protected $db;
+
+    public function __construct()
+    {
+        $this->db = \Config\Database::connect();
+    }
+    
     public function login(): ResponseInterface
     {
         // 1. Recibimos los datos JSON enviados por Android
