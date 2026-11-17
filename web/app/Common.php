@@ -13,3 +13,12 @@
  *
  * @see: https://codeigniter.com/user_guide/extending/common.html
  */
+
+if (! function_exists('asset_url')) {
+    function asset_url(string $path): string
+    {
+        $basePath = (string) parse_url(config('App')->baseURL, PHP_URL_PATH);
+
+        return rtrim($basePath, '/') . '/' . ltrim($path, '/');
+    }
+}

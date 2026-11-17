@@ -9,7 +9,9 @@ USE gestion_entradas;
 -- Usuarios de prueba:
 -- Comprador: comprador@ticketx.local
 -- Personal de acceso: acceso@ticketx.local
--- Contraseña de ambos: TicketX123!
+-- Administrador ERP: admin@ticketx.local
+-- Contraseña de comprador y acceso: TicketX123!
+-- Contraseña de administrador: AdminTicketX2026!
 -- IMPORTANTE: son cuentas ficticias para desarrollo local.
 -- Cambia estas credenciales y hashes antes de cualquier uso real.
 

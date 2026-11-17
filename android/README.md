@@ -22,7 +22,18 @@ En el emulador, `debug` usa `http://10.0.2.2:8080` para llegar al equipo anfitri
 
 ## Código de la app
 
-- [`MainActivity.kt`](app/src/main/java/com/ticketx/app/MainActivity.kt) contiene la pantalla inicial y la comprobación de conectividad.
+La app sigue una organización MVVM por capas dentro del único módulo `app`:
+
+- `ui/navigation` define el recorrido splash → bienvenida → acceso de personal → eventos → lector.
+- `ui/*` contiene las pantallas Compose y sus ViewModels.
+- `domain` contiene el caso de uso y el contrato para comprobar la API.
+- `data/remote` y `data/repository` implementan la comprobación de salud con Retrofit.
+- `MainActivity.kt` inicia Compose y `TicketXApplication.kt` construye la dependencia de salud de la API.
+
+El recorrido y las pantallas de login, selección de evento y lectura QR están preparados, pero las operaciones correspondientes no se simulan: el backend actual sólo publica `GET /api/v1/health`. Para completar el flujo real hacen falta los contratos de autenticación, eventos y validación de entradas. El lector se recibe inicialmente como texto (compatible con un lector USB/Bluetooth HID que emita teclado); la validación real no declara un acceso permitido o denegado hasta conectar su endpoint.
+
+`ScanResult.kt`, `Event.kt` y `Usuario.kt` se conservan. `ScanResult` referencia el tipo `Entrada`, cuya forma debe acordarse con la respuesta real de la API antes de añadirlo.
+
 - [`app/build.gradle.kts`](app/build.gradle.kts) fija las versiones y define la URL de la API por variante.
 - [`app/src/debug`](app/src/debug) permite HTTP hacia el anfitrión del emulador solo en compilaciones de depuración.
 
