@@ -9,7 +9,8 @@
     <script src="<?= esc(base_url('assets/erp.js'), 'attr') ?>" defer></script>
 </head>
 <?php
-    $section = service('uri')->getSegment(2) ?: 'dashboard';
+    $uriSegments = service('uri')->getSegments();
+    $section = $uriSegments[1] ?? 'dashboard';
     $initial = mb_strtoupper(mb_substr((string) session()->get('user_name'), 0, 1));
 ?>
 <body class="erp-body">
