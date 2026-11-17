@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Libraries\RedsysGateway;
+use App\Libraries\PurchaseMailer;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use Config\Redsys;
 
@@ -39,9 +40,9 @@ class Checkout extends BaseController
         $redirect = $redsys->createRedirect(
             $selection['totalCents'],
             $event['title'] . ' · ' . $selection['count'] . ' entradas',
-            url_to('checkout.success') . '?event=' . rawurlencode($id),
-            url_to('checkout.failure') . '?event=' . rawurlencode($id),
-            url_to('checkout.notify'),
+            url_to('checkout.success') . '?' . http_build_query(['event' => $id] + $selection['quantities']),
+            url_to('checkout.failure') . '?' . http_build_query(['event' => $id] + $selection['quantities']),
+            url_to('checkout.notify') . '?' . http_build_query(['event' => $id] + $selection['quantities']),
         );
 
         return view('checkout/redirect', $redirect);
@@ -55,6 +56,7 @@ class Checkout extends BaseController
         $verified = $redsys->verifyResponse(is_string($parameters) ? $parameters : null, is_string($signature) ? $signature : null);
         $eventId = (string) ($this->request->getGet('event') ?? '');
         $event = $eventId !== '' ? $this->findEventOrNull($eventId) : null;
+        $selection = $event !== null ? $this->selection($event, (array) $this->request->getGet()) : null;
 
         $responseCode = $verified['Ds_Response'] ?? $verified['DS_RESPONSE'] ?? null;
         $successful = $verified !== null && is_numeric($responseCode) && (int) $responseCode >= 0 && (int) $responseCode <= 99;
@@ -62,6 +64,8 @@ class Checkout extends BaseController
         return view('checkout/result', [
             'success' => $successful,
             'event' => $event,
+            'selection' => $selection,
+            'categories' => $this->categories(),
             'response' => $verified,
         ]);
     }
@@ -73,6 +77,8 @@ class Checkout extends BaseController
         return view('checkout/result', [
             'success' => false,
             'event' => $eventId !== '' ? $this->findEventOrNull($eventId) : null,
+            'selection' => null,
+            'categories' => $this->categories(),
             'response' => null,
         ]);
     }
@@ -92,6 +98,15 @@ class Checkout extends BaseController
 
         $responseCode = $verified['Ds_Response'] ?? $verified['DS_RESPONSE'] ?? null;
         $successful = is_numeric($responseCode) && (int) $responseCode >= 0 && (int) $responseCode <= 99;
+
+        if ($successful) {
+            $eventId = (string) ($this->request->getGet('event') ?? '');
+            $event = $eventId !== '' ? $this->findEventOrNull($eventId) : null;
+            if ($event !== null) {
+                $selection = $this->selection($event, (array) $this->request->getGet());
+                (new PurchaseMailer())->send($event, $selection, $verified);
+            }
+        }
 
         // Punto de integración futuro: actualizar aquí el pedido persistido solo si $successful es true.
         log_message('info', 'Redsys: notificación válida para el pedido {order}; autorizada: {successful}.', [
