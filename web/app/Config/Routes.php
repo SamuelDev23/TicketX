@@ -17,5 +17,6 @@ $routes->post('api/v1/auth/logout', 'Api\V1\Auth::logout');
 $routes->get('api/v1/eventos', 'Api\V1\Eventos::index');
 
 // Ruta para consultar un evento por su ID
+$routes->get('api/v1/eventos', 'Api\V1\Eventos::index');
 $routes->get('api/v1/eventos/(:num)', 'Api\V1\Eventos::show/$1');
 
