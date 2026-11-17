@@ -8,7 +8,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.ticketx.app.ui.components.AppHeader
 
 @Composable
 fun AppHeader(
@@ -23,15 +22,16 @@ fun AppHeader(
                 start = 20.dp,
                 end = 20.dp,
                 top = 48.dp,
-                bottom = 40.dp
-            ),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+                bottom = 20.dp
+            )
     ) {
         Text(
             text = "Eventik",
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onPrimary
         )
+
+        Spacer(modifier = Modifier.height(25.dp))
 
         Text(
             text = title,
@@ -40,6 +40,8 @@ fun AppHeader(
         )
 
         if (subtitle.isNotBlank()) {
+            Spacer(modifier = Modifier.height(8.dp))
+
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.titleSmall,
