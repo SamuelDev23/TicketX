@@ -19,5 +19,6 @@ fun TicketXTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = TicketXColors,
         content = content,
+        typography = TicketXTypography
     )
 }

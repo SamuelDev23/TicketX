@@ -26,6 +26,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ticketx.app.R
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.ticketx.app.ui.components.AppHeader
 
 @Composable
 fun EventsScreen(
@@ -37,16 +40,12 @@ fun EventsScreen(
     Surface(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(24.dp),
+                .fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
-            }
-            Text(
-                text = stringResource(R.string.events_title),
-                style = MaterialTheme.typography.headlineSmall,
+            AppHeader(
+                title = "Elegir evento",
+                subtitle = "Elige un evento"
             )
             if (state.events.isNotEmpty()) {
                 LazyColumn(
