@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#18084a">
     <title><?= esc($this->renderSection('title')) ?> | TicketX ERP</title>
-    <link rel="stylesheet" href="<?= esc(base_url('assets/ticketx.css'), 'attr') ?>">
+    <link rel="stylesheet" href="<?= esc(asset_url('assets/css/ticketx.css'), 'attr') ?>">
     <script src="<?= esc(base_url('assets/erp.js'), 'attr') ?>" defer></script>
 </head>
 <?php
