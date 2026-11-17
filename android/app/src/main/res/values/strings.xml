@@ -16,7 +16,8 @@
     <string name="employee_id">Usuario o identificador</string>
     <string name="password">Contraseña</string>
     <string name="login_action">Entrar al control de accesos</string>
-    <string name="login_api_pending">El inicio de sesión se habilitará al definir su endpoint en la API.</string>
+    <string name="login_api_pending">El inicio de sesión real requiere el endpoint de la API.</string>
+    <string name="login_local_demo">Modo local de pruebas\nUsuario: %1$s\nContraseña: %2$s</string>
     <string name="events_title">Elige un evento</string>
     <string name="events_refresh">Volver a consultar</string>
     <string name="scanner_title">Lector QR</string>

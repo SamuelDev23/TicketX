@@ -38,10 +38,14 @@ android {
             applicationIdSuffix = ".debug"
             val baseUrl = configuredBaseUrl ?: "http://10.0.2.2:8080"
             buildConfigField("String", "API_BASE_URL", "\"$baseUrl\"")
+            buildConfigField("String", "LOCAL_DEMO_USERNAME", "\"empleado\"")
+            buildConfigField("String", "LOCAL_DEMO_PASSWORD", "\"TicketXLocal2026!\"")
         }
         release {
             val baseUrl = configuredBaseUrl.orEmpty()
             buildConfigField("String", "API_BASE_URL", "\"$baseUrl\"")
+            buildConfigField("String", "LOCAL_DEMO_USERNAME", "\"\"")
+            buildConfigField("String", "LOCAL_DEMO_PASSWORD", "\"\"")
         }
     }
 

@@ -49,7 +49,13 @@ fun TicketXNavigation() {
                 state = viewModel.state,
                 onEmployeeIdChanged = viewModel::updateEmployeeId,
                 onPasswordChanged = viewModel::updatePassword,
-                onSubmit = viewModel::submit,
+                onSubmit = {
+                    if (viewModel.submit()) {
+                        navController.navigate(AppRoute.Events) {
+                            popUpTo(AppRoute.Login) { inclusive = true }
+                        }
+                    }
+                },
                 onBack = { navController.popBackStack() },
             )
         }

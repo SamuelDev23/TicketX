@@ -82,16 +82,28 @@ fun LoginScreen(
                 text = stringResource(R.string.login_action),
                 onClick = onSubmit,
             )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            if (state.localDemoCredentials != null) {
                 Text(
-                    text = stringResource(R.string.login_api_pending),
+                    text = stringResource(
+                        R.string.login_local_demo,
+                        state.localDemoCredentials.username,
+                        state.localDemoCredentials.password,
+                    ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall,
                 )
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.login_api_pending),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
             }
         }
     }
