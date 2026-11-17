@@ -1,0 +1,54 @@
+-- =========================================================
+-- TicketX - DML
+-- Datos de prueba para comprobar las relaciones.
+-- Ejecutar DESPUES de 001_ddl.sql.
+-- =========================================================
+
+USE gestion_entradas;
+
+-- Usuarios de prueba:
+-- Comprador: comprador@ticketx.local
+-- Personal de acceso: acceso@ticketx.local
+-- Contraseña de ambos: TicketX123!
+-- IMPORTANTE: son cuentas ficticias para desarrollo local.
+-- Cambia estas credenciales y hashes antes de cualquier uso real.
+
+INSERT INTO usuarios
+    (nombre, apellidos, correo, dni, password, rol, created_at, updated_at)
+VALUES
+    ('Ana', 'Compradora Demo', 'comprador@ticketx.local', '11111111A',
+     '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'usuario', NOW(), NOW()),
+    ('Carlos', 'Acceso Demo', 'acceso@ticketx.local', '22222222B',
+     '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'empleado', NOW(), NOW());
+
+-- Evento de prueba
+INSERT INTO eventos
+    (nombre, descripcion, lugar, fecha, created_at, updated_at)
+VALUES
+    ('Concierto TicketX', 'Evento de prueba para validar entradas QR.',
+     'Zaragoza', '2027-06-20 20:00:00',
+     NOW(), NOW());
+
+-- Tipos de entrada del evento (evento_id = 1 si la BD está recién creada)
+INSERT INTO tipos_entrada
+    (evento_id, nombre, precio, aforo, created_at, updated_at)
+VALUES
+    (1, 'General', 25.00, 500, NOW(), NOW()),
+    (1, 'VIP', 50.00, 100, NOW(), NOW());
+
+-- Entradas de prueba (usuario_id = 1 es comprador; tipo 1 General, tipo 2 VIP)
+INSERT INTO entradas
+    (usuario_id, tipo_entrada_id, codigo_qr, utilizada_at, validada_por,
+     created_at, updated_at)
+VALUES
+    (1, 1, 'TICKETX-DEMO-GENERAL-001', NULL, NULL, NOW(), NOW()),
+    (1, 2, 'TICKETX-DEMO-VIP-001', NULL, NULL, NOW(), NOW());
+
+-- Ejemplo de cómo quedaría una entrada DESPUÉS de validarse:
+-- No ejecutar este UPDATE si quieres conservar las dos entradas sin usar.
+--
+-- UPDATE entradas
+-- SET utilizada_at = NOW(),
+--     validada_por = 2,
+--     updated_at = NOW()
+-- WHERE codigo_qr = 'TICKETX-DEMO-GENERAL-001';

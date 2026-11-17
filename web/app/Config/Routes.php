@@ -27,3 +27,5 @@ $routes->get('contacto', 'Contact::index', ['as' => 'contact']);
 
 // PERFIL (interfaz estática; la persistencia se conectará más adelante)
 $routes->get('perfil', 'Profile::index', ['as' => 'profile']);
+//Ruta login
+$routes->post('api/v1/auth/login', 'Api\V1\Auth::login');
