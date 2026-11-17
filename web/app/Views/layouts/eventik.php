@@ -26,10 +26,16 @@
         <div class="container footer-inner">
             <a class="brand footer-brand" href="<?= esc(url_to('home'), 'attr') ?>"><span class="material-symbols-rounded brand-icon" aria-hidden="true">confirmation_number</span><span>Eventik</span></a>
             <p class="footer-tagline">Tus eventos favoritos,<br>siempre a un ticket de distancia.</p>
-            <nav class="footer-nav" aria-label="Navegación del pie de página"><a href="<?= esc(url_to('home'), 'attr') ?>">Inicio</a><a href="<?= esc(url_to('events.index'), 'attr') ?>">Eventos</a><a href="<?= esc(url_to('home'), 'attr') ?>#categorias">Categorías</a><button type="button" data-info="tickets">Mis entradas</button><button type="button" data-info="contact">Contacto</button></nav>
+            <nav class="footer-nav" aria-label="Navegación del pie de página"><a href="<?= esc(url_to('home'), 'attr') ?>">Inicio</a><a href="<?= esc(url_to('events.index'), 'attr') ?>">Eventos</a><a href="<?= esc(url_to('home'), 'attr') ?>#categorias">Categorías</a><button type="button" data-info="tickets">Mis entradas</button><a href="<?= esc(url_to('contact'), 'attr') ?>">Contacto</a></nav>
             <div class="social-links" aria-label="Redes sociales">
                 <?php foreach (['instagram' => 'Instagram', 'facebook' => 'Facebook', 'youtube' => 'YouTube', 'tiktok' => 'TikTok'] as $icon => $label): ?>
-                    <button class="icon-button" type="button" data-info="social" aria-label="<?= esc($label, 'attr') ?>"><span class="material-symbols-rounded" aria-hidden="true"><?= ['instagram' => 'photo_camera', 'facebook' => 'thumb_up', 'youtube' => 'play_circle', 'tiktok' => 'music_note'][$icon] ?></span></button>
+                    <button class="icon-button" type="button" data-info="social" aria-label="<?= esc($label, 'attr') ?>">
+                        <?php if ($icon === 'facebook'): ?>
+                            <span class="material-symbols-rounded" aria-hidden="true">thumb_up</span>
+                        <?php else: ?>
+                            <img class="social-icon" src="<?= esc(asset_url('assets/images/social/' . $icon . '.svg'), 'attr') ?>" alt="">
+                        <?php endif ?>
+                    </button>
                 <?php endforeach ?>
             </div>
         </div>

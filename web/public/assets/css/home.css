@@ -42,7 +42,7 @@ dialog{padding:0;border:0;border-radius:20px;color:var(--ink);background:#fff;bo
 .step-icon .material-symbols-rounded{font-size:32px}
 .join-art>span:first-child{position:relative;right:auto;top:auto;display:block;font-size:65px;line-height:60px}
 .join-art>span:last-child{position:absolute;right:0;top:-7px}
-.social-links .material-symbols-rounded{font-size:1.2rem}
+.social-links .material-symbols-rounded,.social-links .social-icon{width:20px;height:20px}.social-links .material-symbols-rounded{font-size:1.2rem}
 .dialog-close .material-symbols-rounded{font-size:1.35rem}
 .dialog-meta .material-symbols-rounded{font-size:1.1rem}
 .info-dialog-icon .material-symbols-rounded{font-size:43px}

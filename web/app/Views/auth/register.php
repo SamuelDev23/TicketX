@@ -9,9 +9,7 @@
         <h1 id="register-story-title">Crea tu <span>cuenta</span></h1>
         <p class="register-lead">Regístrate para guardar tus eventos favoritos, comprar entradas más rápido y recibir alertas exclusivas.</p>
         <div class="register-art" aria-hidden="true">
-            <img src="<?= esc(asset_url('assets/images/festival.jpg'), 'attr') ?>" alt="">
-            <span class="material-symbols-rounded ticket-one">confirmation_number</span>
-            <span class="material-symbols-rounded ticket-two">confirmation_number</span>
+            <img src="<?= esc(asset_url('assets/images/register-art.png'), 'attr') ?>" alt="">
         </div>
         <ul class="benefit-list">
             <li><span class="material-symbols-rounded">bolt</span><div><strong>Compra más rápido</strong><small>Adquiere tus entradas en pocos clics.</small></div></li>

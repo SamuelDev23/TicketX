@@ -21,3 +21,9 @@ $routes->post('pago/redsys/notificacion', 'Checkout::notify', ['as' => 'checkout
 // ACCESO (solo interfaz; la persistencia se conectara mas adelante)
 $routes->get('registro', 'Auth::register', ['as' => 'auth.register']);
 $routes->get('login', 'Auth::login', ['as' => 'auth.login']);
+
+// CONTACTO (formulario de interfaz; el envio real se conectara mas adelante)
+$routes->get('contacto', 'Contact::index', ['as' => 'contact']);
+
+// PERFIL (interfaz estática; la persistencia se conectará más adelante)
+$routes->get('perfil', 'Profile::index', ['as' => 'profile']);
