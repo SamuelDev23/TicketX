@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" class="erp-loading">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#18084a">
     <title><?= esc($this->renderSection('title')) ?> | TicketX ERP</title>
+    <link rel="preload" href="<?= esc(asset_url('assets/fonts/InterVariable.woff2'), 'attr') ?>" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="<?= esc(asset_url('assets/css/ticketx.css'), 'attr') ?>">
     <script src="<?= esc(base_url('assets/erp.js'), 'attr') ?>" defer></script>
 </head>
@@ -14,6 +15,13 @@
     $initial = mb_strtoupper(mb_substr((string) session()->get('user_name'), 0, 1));
 ?>
 <body class="erp-body">
+    <div class="erp-loader" role="status" aria-live="polite" aria-label="Cargando el panel">
+        <div class="erp-loader-content">
+            <span class="erp-loader-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 9 15-6 3 7a3 3 0 0 0-2 5l1 3-15 6-1-3a3 3 0 0 0-2-5L1 13l2-4Z"/></svg></span>
+            <p>Cargando panel</p>
+        </div>
+    </div>
+    <noscript><style>.erp-loader{display:none}.erp-loading{overflow:auto}.erp-loading .erp-shell{opacity:1}</style></noscript>
     <div class="erp-shell">
         <aside class="erp-sidebar" id="erp-sidebar">
             <a class="erp-logo" href="<?= esc(url_to('erp-dashboard'), 'attr') ?>" aria-label="TicketX ERP">

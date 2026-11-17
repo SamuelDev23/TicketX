@@ -10,38 +10,35 @@ final class ErpLoginTest extends CIUnitTestCase
 {
     use FeatureTestTrait;
 
-    public function testErpEntryPointShowsLogin(): void
+    public function testErpEntryPointRedirectsGuestsToPublicLogin(): void
     {
         $result = $this->get('/erp');
 
-        $result->assertOK();
-        $result->assertSee('TicketX');
-        $result->assertSee('Correo electrónico');
-        $result->assertSee('Iniciar sesión');
+        $result->assertRedirectTo('/login');
     }
 
     public function testLoginRejectsEmptyFields(): void
     {
         $result = $this
             ->withRoutes([
-                ['POST', 'erp/login', 'Erp\Auth::login'],
+                ['POST', 'login', 'Auth::login'],
             ])
-            ->post('/erp/login', [
-            'email' => '',
-            'password' => '',
-        ]);
+            ->post('/login', [
+                'email' => '',
+                'password' => '',
+            ]);
 
         $result->assertOK();
         $result->assertSee('Correo electrónico');
         $result->assertSee('Contraseña');
-        $result->assertSee('has-error');
+        $result->assertSee('form-message is-visible');
     }
 
     public function testDashboardRedirectsGuestsToLogin(): void
     {
         $result = $this->get('/erp/dashboard');
 
-        $result->assertRedirectTo('/erp');
+        $result->assertRedirectTo('/login');
     }
 
     public function testDashboardRejectsLoggedInNonAdminUsers(): void
@@ -55,6 +52,30 @@ final class ErpLoginTest extends CIUnitTestCase
             ->get('/erp/dashboard');
 
         $result->assertRedirectTo('/erp/sin-permiso');
+    }
+
+    public function testGuestHeaderDoesNotShowPrivateArea(): void
+    {
+        $result = $this->get('/');
+
+        $result->assertOK();
+        $result->assertDontSee('Área privada');
+    }
+
+    public function testAdminHeaderShowsPrivateArea(): void
+    {
+        $result = $this
+            ->withSession([
+                'user_logged_in' => true,
+                'erp_is_admin'   => true,
+                'user_name'      => 'Administrador',
+                'user_role'      => 'coordinador',
+            ])
+            ->get('/');
+
+        $result->assertOK();
+        $result->assertSee('Área privada');
+        $result->assertSee('erp/dashboard');
     }
 
 }

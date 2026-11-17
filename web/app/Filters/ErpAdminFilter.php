@@ -13,7 +13,7 @@ class ErpAdminFilter implements FilterInterface
         $session = service('session');
 
         if (! $session->get('user_logged_in')) {
-            return redirect()->route('erp')->with('loginError', 'Inicia sesión para acceder al ERP.');
+            return redirect()->route('auth.login')->with('loginError', 'Inicia sesión para acceder al área privada.');
         }
 
         if (! $session->get('erp_is_admin')) {

@@ -2,18 +2,76 @@
 
 namespace App\Controllers;
 
+use App\Models\UsuarioModel;
+use CodeIgniter\Database\Exceptions\DatabaseException;
+use CodeIgniter\HTTP\ResponseInterface;
+
 class Profile extends BaseController
 {
-    public function index(): string
+    protected $helpers = ['form', 'url'];
+
+    public function index(): string|ResponseInterface
     {
+        if (! session()->get('user_logged_in')) {
+            return redirect()->route('auth.login')->with('loginError', 'Inicia sesión para ver tu perfil.');
+        }
+
+        try {
+            $user = (new UsuarioModel())->find((int) session()->get('user_id'));
+        } catch (DatabaseException) {
+            return redirect()->route('home')->with('profileError', 'No se pudo cargar el perfil.');
+        }
+
+        if ($user === null) {
+            session()->destroy();
+
+            return redirect()->route('auth.login')->with('loginError', 'Tu sesión ya no es válida. Inicia sesión de nuevo.');
+        }
+
         return view('profile/index', [
-            'categories' => [
-                'conciertos' => ['label' => 'Conciertos', 'icon' => 'music_note'],
-                'festivales' => ['label' => 'Festivales', 'icon' => 'festival'],
-                'teatro' => ['label' => 'Teatro', 'icon' => 'theater_comedy'],
-                'deportes' => ['label' => 'Deportes', 'icon' => 'sports_soccer'],
-                'comedia' => ['label' => 'Comedia', 'icon' => 'mic'],
-            ],
+            'user'           => $user,
+            'profileSuccess' => session()->getFlashdata('profileSuccess'),
+            'profileErrors'  => session()->getFlashdata('profileErrors') ?? [],
         ]);
+    }
+
+    public function update(): ResponseInterface
+    {
+        if (! session()->get('user_logged_in')) {
+            return redirect()->route('auth.login')->with('loginError', 'Inicia sesión para actualizar tu perfil.');
+        }
+
+        $rules = [
+            'first_name' => ['label' => 'nombre', 'rules' => 'required|max_length[100]'],
+            'last_name'  => ['label' => 'apellidos', 'rules' => 'required|max_length[150]'],
+            'phone'      => ['label' => 'teléfono', 'rules' => 'permit_empty|max_length[30]'],
+        ];
+
+        if (! $this->validate($rules)) {
+            return redirect()->back()->withInput()->with('profileErrors', $this->validator->getErrors());
+        }
+
+        $userId = (int) session()->get('user_id');
+        $data = [
+            'nombre'    => trim((string) $this->request->getPost('first_name')),
+            'apellidos' => trim((string) $this->request->getPost('last_name')),
+            'telefono'  => trim((string) $this->request->getPost('phone')) ?: null,
+        ];
+
+        try {
+            (new UsuarioModel())->update($userId, $data);
+        } catch (DatabaseException) {
+            return redirect()->back()->withInput()->with('profileErrors', [
+                'database' => 'No se pudieron guardar los cambios. Inténtalo de nuevo.',
+            ]);
+        }
+
+        $fullName = trim($data['nombre'] . ' ' . $data['apellidos']);
+        session()->set([
+            'user_name'     => $fullName,
+            'erp_user_name' => $fullName,
+        ]);
+
+        return redirect()->route('profile')->with('profileSuccess', 'Tus datos se han actualizado correctamente.');
     }
 }

@@ -11,13 +11,25 @@
             <a class="nav-link <?= url_is('eventos*') ? 'active' : '' ?>" href="<?= esc(url_to('events.index'), 'attr') ?>" <?= url_is('eventos*') ? 'aria-current="page"' : '' ?>>Eventos</a>
             <a class="nav-link <?= url_is('contacto') ? 'active' : '' ?>" href="<?= esc(url_to('contact'), 'attr') ?>" <?= url_is('contacto') ? 'aria-current="page"' : '' ?>>Contacto</a>
             <div class="mobile-auth">
-                <a class="button button-outline" href="<?= esc(url_to('auth.login'), 'attr') ?>">Iniciar sesión</a>
-                <a class="button button-primary" href="<?= esc(url_to('auth.register'), 'attr') ?>">Registrarse</a>
+                <?php if (session()->get('user_logged_in')): ?>
+                    <?php if (session()->get('erp_is_admin')): ?><a class="button button-private" href="<?= esc(url_to('erp-dashboard'), 'attr') ?>"><span class="material-symbols-rounded" aria-hidden="true">admin_panel_settings</span> Área privada</a><?php endif ?>
+                    <a class="button button-outline" href="<?= esc(url_to('profile'), 'attr') ?>">Mi perfil</a>
+                    <form action="<?= esc(url_to('auth.logout'), 'attr') ?>" method="post"><?= csrf_field() ?><button class="button button-primary" type="submit">Cerrar sesión</button></form>
+                <?php else: ?>
+                    <a class="button button-outline" href="<?= esc(url_to('auth.login'), 'attr') ?>">Iniciar sesión</a>
+                    <a class="button button-primary" href="<?= esc(url_to('auth.register'), 'attr') ?>">Registrarse</a>
+                <?php endif ?>
             </div>
         </nav>
         <div class="header-auth">
-            <a class="button button-outline" href="<?= esc(url_to('auth.login'), 'attr') ?>">Iniciar sesión</a>
-            <a class="button button-primary" href="<?= esc(url_to('auth.register'), 'attr') ?>">Registrarse</a>
+            <?php if (session()->get('user_logged_in')): ?>
+                <?php if (session()->get('erp_is_admin')): ?><a class="button button-private" href="<?= esc(url_to('erp-dashboard'), 'attr') ?>"><span class="material-symbols-rounded" aria-hidden="true">admin_panel_settings</span> Área privada</a><?php endif ?>
+                <a class="button button-outline" href="<?= esc(url_to('profile'), 'attr') ?>">Mi perfil</a>
+                <form action="<?= esc(url_to('auth.logout'), 'attr') ?>" method="post"><?= csrf_field() ?><button class="button button-primary" type="submit">Cerrar sesión</button></form>
+            <?php else: ?>
+                <a class="button button-outline" href="<?= esc(url_to('auth.login'), 'attr') ?>">Iniciar sesión</a>
+                <a class="button button-primary" href="<?= esc(url_to('auth.register'), 'attr') ?>">Registrarse</a>
+            <?php endif ?>
         </div>
     </div>
 </header>

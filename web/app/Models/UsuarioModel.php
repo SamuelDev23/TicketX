@@ -16,6 +16,7 @@ class UsuarioModel extends Model
         'nombre',
         'apellidos',
         'correo',
+        'telefono',
         'dni',
         'password',
         'rol',

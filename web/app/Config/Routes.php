@@ -5,7 +5,7 @@ use CodeIgniter\Router\RouteCollection;
 /** @var RouteCollection $routes */
 $routes->get('/', 'Home::index', ['as' => 'home']);
 $routes->get('erp', 'Erp\Auth::login', ['as' => 'erp']);
-$routes->match(['GET', 'POST'], 'erp/login', 'Erp\Auth::login', ['as' => 'erp-login', 'filter' => 'csrf']);
+$routes->get('erp/login', 'Erp\Auth::login');
 $routes->get('erp/sin-permiso', 'Erp\Auth::forbidden', ['as' => 'erp-no-permission']);
 $routes->post('erp/logout', 'Erp\Auth::logout', ['as' => 'erp-logout', 'filter' => 'csrf']);
 $routes->get('erp/dashboard', 'Erp\Dashboard::index', ['as' => 'erp-dashboard', 'filter' => 'erpAdmin']);
@@ -28,14 +28,15 @@ $routes->match(['get', 'post'], 'pago/confirmado', 'Checkout::success', ['as' =>
 $routes->match(['get', 'post'], 'pago/cancelado', 'Checkout::failure', ['as' => 'checkout.failure']);
 $routes->post('pago/redsys/notificacion', 'Checkout::notify', ['as' => 'checkout.notify']);
 
-// ACCESO (solo interfaz; la persistencia se conectara mas adelante)
+// ACCESO
 $routes->get('registro', 'Auth::register', ['as' => 'auth.register']);
-$routes->get('login', 'Auth::login', ['as' => 'auth.login']);
+$routes->match(['GET', 'POST'], 'login', 'Auth::login', ['as' => 'auth.login', 'filter' => 'csrf']);
+$routes->post('logout', 'Auth::logout', ['as' => 'auth.logout', 'filter' => 'csrf']);
 
 // CONTACTO (formulario de interfaz; el envio real se conectara mas adelante)
 $routes->get('contacto', 'Contact::index', ['as' => 'contact']);
 
-// PERFIL (interfaz estática; la persistencia se conectará más adelante)
 $routes->get('perfil', 'Profile::index', ['as' => 'profile']);
+$routes->post('perfil', 'Profile::update', ['as' => 'profile.update', 'filter' => 'csrf']);
 //Ruta login
 $routes->post('api/v1/auth/login', 'Api\V1\Auth::login');

@@ -1,4 +1,22 @@
 (() => {
+    const root = document.documentElement;
+    const minimumLoaderTime = new Promise((resolve) => window.setTimeout(resolve, 320));
+    const fontReady = document.fonts
+        ? document.fonts.load('400 1rem Inter').then(() => document.fonts.ready)
+        : Promise.resolve();
+    const loaderTimeout = new Promise((resolve) => window.setTimeout(resolve, 3000));
+
+    Promise.race([
+        Promise.all([fontReady, minimumLoaderTime]),
+        loaderTimeout,
+    ]).then(() => {
+        window.requestAnimationFrame(() => {
+            root.classList.remove('erp-loading');
+            root.classList.add('erp-ready');
+            window.setTimeout(() => document.querySelector('.erp-loader')?.remove(), 320);
+        });
+    });
+
     const body = document.body;
     const sidebarButtons = document.querySelectorAll('[data-sidebar-toggle]');
     sidebarButtons.forEach((button) => button.addEventListener('click', () => {

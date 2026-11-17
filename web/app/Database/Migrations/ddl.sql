@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
     nombre VARCHAR(100) NOT NULL,
     apellidos VARCHAR(150) NOT NULL,
     correo VARCHAR(150) NOT NULL,
+    telefono VARCHAR(30) NULL,
     dni VARCHAR(15) NULL,
     password VARCHAR(255) NOT NULL,
     rol ENUM('usuario', 'empleado'),
