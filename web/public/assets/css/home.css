@@ -47,6 +47,3 @@ dialog{padding:0;border:0;border-radius:20px;color:var(--ink);background:#fff;bo
 .dialog-meta .material-symbols-rounded{font-size:1.1rem}
 .info-dialog-icon .material-symbols-rounded{font-size:43px}
 @media(max-width:820px){.menu-toggle{display:grid}}
-
-
-
