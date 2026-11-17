@@ -32,7 +32,7 @@ La app sigue una organización MVVM por capas dentro del único módulo `app`:
 
 El recorrido y las pantallas de login, selección de evento y lectura QR están preparados, pero las operaciones correspondientes no se simulan: el backend actual sólo publica `GET /api/v1/health`. Para completar el flujo real hacen falta los contratos de autenticación, eventos y validación de entradas. El lector se recibe inicialmente como texto (compatible con un lector USB/Bluetooth HID que emita teclado); la validación real no declara un acceso permitido o denegado hasta conectar su endpoint.
 
-`ScanResult.kt`, `Event.kt` y `Usuario.kt` se conservan. `ScanResult` referencia el tipo `Entrada`, cuya forma debe acordarse con la respuesta real de la API antes de añadirlo.
+`ScanResult.kt`, `Event.kt` y `Usuario.kt` se conservan. `Entrada.kt` contiene por ahora un tipo vacío para desbloquear la compilación; no modela la respuesta real ni debe usarse para interpretar datos hasta definir el contrato de validación de la API.
 
 - [`app/build.gradle.kts`](app/build.gradle.kts) fija las versiones y define la URL de la API por variante.
 - [`app/src/debug`](app/src/debug) permite HTTP hacia el anfitrión del emulador solo en compilaciones de depuración.
