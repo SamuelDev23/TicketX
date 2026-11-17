@@ -47,11 +47,25 @@ final class ErpLoginTest extends CIUnitTestCase
             ->withSession([
                 'user_logged_in' => true,
                 'erp_is_admin'   => false,
-                'user_role'      => 'acceso',
+                'user_role'      => 'comprador',
             ])
             ->get('/erp/dashboard');
 
         $result->assertRedirectTo('/erp/sin-permiso');
+    }
+
+    public function testEmployeeCanEnterErp(): void
+    {
+        $result = $this
+            ->withSession([
+                'user_logged_in' => true,
+                'erp_can_access' => true,
+                'erp_is_admin'   => false,
+                'user_role'      => 'empleado',
+            ])
+            ->get('/erp');
+
+        $result->assertRedirectTo('/erp/dashboard');
     }
 
     public function testGuestHeaderDoesNotShowPrivateArea(): void

@@ -30,7 +30,7 @@ class Auth extends BaseController
 
         $rules = [
             'email' => 'required|valid_email|max_length[254]',
-            'password' => 'required|min_length[8]|max_length[255]',
+            'password' => 'required|max_length[255]',
         ];
 
         if (! $this->validate($rules)) {
@@ -59,7 +59,9 @@ class Auth extends BaseController
             ]);
         }
 
-        $isAdmin = $user['rol'] === 'coordinador';
+        $role = strtolower((string) $user['rol']);
+        $isAdmin = $role === 'coordinador';
+        $canAccessErp = in_array($role, ['coordinador', 'empleado', 'acceso'], true);
         $session = session();
         $session->regenerate(true);
         $session->set([
@@ -68,7 +70,8 @@ class Auth extends BaseController
             'user_name'         => trim($user['nombre'] . ' ' . $user['apellidos']),
             'user_email'        => $user['correo'],
             'user_role'         => $user['rol'],
-            'erp_authenticated' => true,
+            'erp_authenticated' => $canAccessErp,
+            'erp_can_access'    => $canAccessErp,
             'erp_is_admin'      => $isAdmin,
             'erp_user_id'       => (int) $user['id'],
             'erp_user_name'     => trim($user['nombre'] . ' ' . $user['apellidos']),

@@ -16,7 +16,11 @@ class ErpAdminFilter implements FilterInterface
             return redirect()->route('auth.login')->with('loginError', 'Inicia sesión para acceder al área privada.');
         }
 
-        if (! $session->get('erp_is_admin')) {
+        $role = strtolower((string) $session->get('user_role'));
+        $canAccessErp = (bool) $session->get('erp_can_access')
+            || in_array($role, ['coordinador', 'empleado', 'acceso'], true);
+
+        if (! $canAccessErp) {
             return redirect()->route('erp-no-permission');
         }
 
