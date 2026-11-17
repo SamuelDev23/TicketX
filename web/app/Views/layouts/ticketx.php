@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= esc($this->renderSection('title')) ?> | TicketX</title>
-    <link rel="stylesheet" href="<?= esc(base_url('assets/ticketx.css'), 'attr') ?>">
+    <link rel="stylesheet" href="<?= esc(asset_url('assets/css/ticketx.css'), 'attr') ?>">
 </head>
 <body>
     <header>

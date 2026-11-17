@@ -67,3 +67,14 @@
 #--------------------------------------------------------------------
 
 # logger.threshold = 4
+
+#--------------------------------------------------------------------
+# REDSYS - configurar primero en sandbox, nunca confirmar pagos por URL
+#--------------------------------------------------------------------
+
+# redsys.enabled = false
+# redsys.environment = sandbox
+# redsys.merchantCode =
+# redsys.terminal = 001
+# redsys.secretKey =
+# redsys.merchantName = Eventik
