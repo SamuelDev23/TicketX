@@ -14,7 +14,10 @@
                 <a class="profile-side-link is-active" href="<?= esc(url_to('profile'), 'attr') ?>" aria-current="page"><span class="material-symbols-rounded" aria-hidden="true">person</span>Mi perfil</a>
                 <button class="profile-side-link" type="button" data-profile-notice="Tus entradas estarán disponibles aquí cuando conectemos tu cuenta."><span class="material-symbols-rounded" aria-hidden="true">confirmation_number</span>Mis entradas</button>
                 <button class="profile-side-link" type="button" data-profile-notice="La configuración de la cuenta se habilitará próximamente."><span class="material-symbols-rounded" aria-hidden="true">settings</span>Configuración</button>
-                <button class="profile-side-link" type="button" data-profile-notice="La sesión se cerrará cuando conectemos la autenticación."><span class="material-symbols-rounded" aria-hidden="true">logout</span>Cerrar sesión</button>
+                <form action="<?= esc(url_to('auth.logout'), 'attr') ?>" method="post">
+                    <?= csrf_field() ?>
+                    <button class="profile-side-link" type="submit"><span class="material-symbols-rounded" aria-hidden="true">logout</span>Cerrar sesión</button>
+                </form>
             </nav>
         </aside>
 
@@ -27,21 +30,23 @@
             <section class="profile-card" aria-labelledby="personal-info-title">
                 <div class="profile-summary">
                     <div class="profile-avatar-wrap">
-                        <div class="profile-avatar" aria-label="Avatar de Carlos Méndez"><span class="material-symbols-rounded" aria-hidden="true">person</span></div>
-                        <label class="profile-avatar-edit" for="profile-avatar-input" title="Cambiar foto"><span class="material-symbols-rounded" aria-hidden="true">photo_camera</span><span class="sr-only">Cambiar foto de perfil</span></label>
-                        <input id="profile-avatar-input" type="file" accept="image/*" hidden>
+                        <?php $initials = mb_strtoupper(mb_substr($user['nombre'], 0, 1) . mb_substr($user['apellidos'], 0, 1)); ?>
+                        <div class="profile-avatar" aria-label="Avatar de <?= esc(trim($user['nombre'] . ' ' . $user['apellidos']), 'attr') ?>"><span class="profile-avatar-initials" aria-hidden="true"><?= esc($initials) ?></span></div>
                     </div>
-                    <div><h2>Carlos Méndez</h2><p>carlos.mendez@ejemplo.com</p></div>
+                    <div><h2><?= esc(trim($user['nombre'] . ' ' . $user['apellidos'])) ?></h2><p><?= esc($user['correo']) ?></p></div>
                 </div>
 
                 <div class="profile-divider"></div>
                 <h2 class="profile-section-title" id="personal-info-title">Información personal</h2>
-                <form id="profile-form" class="profile-form">
-                    <label class="profile-field"><span>Nombre <b>*</b></span><input name="first_name" type="text" value="Carlos" required></label>
-                    <label class="profile-field"><span>Apellidos <b>*</b></span><input name="last_name" type="text" value="Méndez" required></label>
-                    <label class="profile-field"><span>Correo electrónico <b>*</b></span><span class="profile-input-icon"><span class="material-symbols-rounded" aria-hidden="true">mail</span><input name="email" type="email" value="carlos.mendez@ejemplo.com" required readonly></span></label>
-                    <label class="profile-field"><span>Teléfono</span><span class="profile-input-icon"><span class="material-symbols-rounded" aria-hidden="true">call</span><input name="phone" type="tel" value="+34 612 345 678"></span></label>
-                    <p class="profile-status" id="profile-status" role="status" aria-live="polite"></p>
+                <form id="profile-form" class="profile-form" action="<?= esc(url_to('profile.update'), 'attr') ?>" method="post">
+                    <?= csrf_field() ?>
+                    <label class="profile-field"><span>Nombre <b>*</b></span><input name="first_name" type="text" value="<?= esc(old('first_name', $user['nombre']), 'attr') ?>" autocomplete="given-name" required maxlength="100"></label>
+                    <label class="profile-field"><span>Apellidos <b>*</b></span><input name="last_name" type="text" value="<?= esc(old('last_name', $user['apellidos']), 'attr') ?>" autocomplete="family-name" required maxlength="150"></label>
+                    <label class="profile-field"><span>Correo electrónico</span><span class="profile-input-icon"><span class="material-symbols-rounded" aria-hidden="true">mail</span><input name="email" type="email" value="<?= esc($user['correo'], 'attr') ?>" readonly></span></label>
+                    <label class="profile-field"><span>Teléfono</span><span class="profile-input-icon"><span class="material-symbols-rounded" aria-hidden="true">call</span><input name="phone" type="tel" value="<?= esc(old('phone', $user['telefono'] ?? ''), 'attr') ?>" autocomplete="tel" maxlength="30" placeholder="Añade tu teléfono"></span></label>
+                    <?php if ($profileSuccess): ?><p class="profile-status is-success" id="profile-status" role="status"><?= esc($profileSuccess) ?></p><?php endif ?>
+                    <?php if ($profileErrors): ?><p class="profile-status is-error" id="profile-status" role="alert"><?= esc(reset($profileErrors)) ?></p><?php endif ?>
+                    <?php if (! $profileSuccess && ! $profileErrors): ?><p class="profile-status" id="profile-status" role="status" aria-live="polite"></p><?php endif ?>
                     <button class="button button-primary profile-submit" type="submit">Guardar cambios</button>
                 </form>
             </section>

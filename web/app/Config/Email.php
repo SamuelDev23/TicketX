@@ -123,4 +123,22 @@ class Email extends BaseConfig
      * Enable notify message from server
      */
     public bool $DSN = false;
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->protocol = (string) env('email.protocol', 'smtp');
+        $this->fromEmail = trim((string) env('email.fromEmail', ''));
+        $this->fromName = trim((string) env('email.fromName', 'Eventik'));
+        $this->SMTPHost = trim((string) env('email.smtpHost', ''));
+        $this->SMTPAuthMethod = (string) env('email.smtpAuthMethod', 'login');
+        $this->SMTPUser = trim((string) env('email.smtpUser', ''));
+        $this->SMTPPass = (string) env('email.smtpPass', '');
+        $this->SMTPPort = (int) env('email.smtpPort', 587);
+        $this->SMTPCrypto = (string) env('email.smtpCrypto', 'tls');
+        $this->SMTPTimeout = (int) env('email.smtpTimeout', 10);
+        $this->mailType = 'html';
+        $this->charset = 'UTF-8';
+        $this->validate = true;
+    }
 }

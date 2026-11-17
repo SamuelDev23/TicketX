@@ -14,10 +14,3 @@ return [
     ['id' => 'running-madrid', 'title' => 'Madrid Running Experience', 'category' => 'deportes', 'label' => 'Deportes', 'date' => '21 Jun', 'starts_at' => '2027-06-21', 'city' => 'Madrid', 'venue' => 'Parque de la ciudad', 'price' => 18, 'image' => 'sports.jpg', 'featured' => false, 'description' => 'Una jornada para disfrutar del deporte al aire libre, compartir kilómetros y celebrar cada paso con otros corredores.'],
     ['id' => 'noche-comedia', 'title' => 'Una noche de comedia', 'category' => 'comedia', 'label' => 'Comedia', 'date' => '28 Jun', 'starts_at' => '2027-06-28', 'city' => 'Barcelona', 'venue' => 'Club de comedia', 'price' => 20, 'image' => 'comedy.jpg', 'featured' => false, 'description' => 'Desconecta de la rutina con una selección de monólogos. Humor, historias cotidianas y muchas ganas de pasarlo bien.'],
 ];
-
-
-
-
-
-
-

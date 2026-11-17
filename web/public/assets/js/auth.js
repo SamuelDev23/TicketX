@@ -13,6 +13,8 @@
 
     document.querySelectorAll('[data-auth-form]').forEach((form) => {
         form.addEventListener('submit', (event) => {
+            if (form.dataset.authForm === 'login') return;
+
             event.preventDefault();
             const message = form.querySelector('.form-message');
             message.classList.remove('is-visible', 'is-success');
@@ -30,9 +32,7 @@
                 }
             }
 
-            message.textContent = form.dataset.authForm === 'login'
-                ? 'La interfaz está lista. La autenticación se conectará más adelante.'
-                : 'El formulario está listo. El registro se conectará más adelante.';
+            message.textContent = 'El formulario está listo. El registro se conectará más adelante.';
             message.classList.add('is-visible', 'is-success');
         });
     });
