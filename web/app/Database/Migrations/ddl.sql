@@ -12,7 +12,7 @@ USE gestion_entradas;
 
 -- ---------------------------------------------------------
 -- 1. USUARIOS
--- Compradores, personal de acceso y coordinadores.
+-- Compradores y personal de acceso.
 -- La contraseña debe almacenarse siempre como hash.
 -- ---------------------------------------------------------
 CREATE TABLE IF NOT EXISTS usuarios (
@@ -22,8 +22,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
     correo VARCHAR(150) NOT NULL,
     dni VARCHAR(15) NULL,
     password VARCHAR(255) NOT NULL,
-    rol ENUM('comprador', 'acceso', 'coordinador')
-        NOT NULL DEFAULT 'comprador',
+    rol ENUM('usuario', 'empleado'),
     created_at TIMESTAMP NULL DEFAULT NULL,
     updated_at TIMESTAMP NULL DEFAULT NULL,
 
@@ -38,14 +37,12 @@ CREATE TABLE IF NOT EXISTS eventos (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(150) NOT NULL,
     descripcion TEXT NULL,
-    lugar VARCHAR(200) NOT NULL,
-    fecha_inicio DATETIME NOT NULL,
-    fecha_fin DATETIME NOT NULL,
-    estado ENUM('borrador', 'publicado') NOT NULL DEFAULT 'borrador',
+    lugar VARCHAR(150) NULL,
+    fecha DATETIME NOT NULL,
     created_at TIMESTAMP NULL DEFAULT NULL,
     updated_at TIMESTAMP NULL DEFAULT NULL,
 
-    INDEX idx_eventos_fecha_inicio (fecha_inicio)
+    INDEX idx_eventos_fecha_inicio (fecha)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------
@@ -111,6 +108,33 @@ CREATE TABLE IF NOT EXISTS entradas (
     INDEX idx_entradas_tipo (tipo_entrada_id),
     INDEX idx_entradas_validacion (utilizada_at)
 ) ENGINE=InnoDB;
+
+
+-- ---------------------------------------------------------
+-- 5. TOKENS DE ACCESO
+-- Almacena los tokens de sesión de los empleados.
+-- Se guarda el hash del token, nunca el token original.
+-- ---------------------------------------------------------
+CREATE TABLE IF NOT EXISTS tokens_acceso (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    usuario_id BIGINT UNSIGNED NOT NULL,
+    token_hash CHAR(64) NOT NULL,
+    expires_at DATETIME NOT NULL,
+    revoked_at DATETIME NULL DEFAULT NULL,
+    created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT uq_tokens_acceso_hash UNIQUE (token_hash),
+
+    CONSTRAINT fk_tokens_acceso_usuario
+        FOREIGN KEY (usuario_id)
+        REFERENCES usuarios(id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE,
+
+    INDEX idx_tokens_acceso_usuario (usuario_id),
+    INDEX idx_tokens_acceso_caducidad (expires_at)
+) ENGINE=InnoDB;
+
 
 -- NOTA:
 -- Este archivo crea las cuatro tablas acordadas.

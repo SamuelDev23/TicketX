@@ -16,3 +16,6 @@ $routes->post('erp/eventos/(:num)/eliminar', 'Erp\Events::delete/$1', ['as' => '
 $routes->get('erp/tickets', 'Erp\Tickets::index', ['as' => 'erp-tickets', 'filter' => 'erpAdmin']);
 $routes->get('erp/empleados', 'Erp\Employees::index', ['as' => 'erp-employees', 'filter' => 'erpAdmin']);
 $routes->get('api/v1/health', 'Api\V1\Health::index', ['as' => 'api-health']);
+
+//Ruta login
+$routes->post('api/v1/auth/login', 'Api\V1\Auth::login');
