@@ -1,3 +1,4 @@
+package com.ticketx.app.domain.model
 import java.time.LocalDateTime
 
 data class Evento(
