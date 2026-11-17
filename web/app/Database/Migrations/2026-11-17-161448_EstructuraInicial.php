@@ -18,7 +18,7 @@ class CrearEstructuraInicial extends Migration
                 telefono VARCHAR(30) NULL,
                 dni VARCHAR(15) NULL,
                 password VARCHAR(255) NOT NULL,
-                rol ENUM('usuario', 'empleado'),
+                rol ENUM('usuario', 'empleado', 'comprador', 'acceso', 'coordinador') NOT NULL DEFAULT 'usuario',
                 created_at TIMESTAMP NULL DEFAULT NULL,
                 updated_at TIMESTAMP NULL DEFAULT NULL,
 
