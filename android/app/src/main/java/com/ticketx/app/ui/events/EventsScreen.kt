@@ -27,8 +27,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ticketx.app.R
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.ticketx.app.ui.components.AppHeader
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.CardDefaults
 
 @Composable
 fun EventsScreen(
@@ -56,13 +60,21 @@ fun EventsScreen(
                         Card(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .padding(horizontal=12.dp)
                                 .clickable { onEventSelected(event.id) },
+                            colors= CardDefaults.cardColors(
+                                containerColor = Color(0xFFEFEAFF)
+                            ),
+                            elevation = CardDefaults.cardElevation(
+                                defaultElevation = 4.dp
+                            )
                         ) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(16.dp),
+                                    .padding(16.dp, vertical=24.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Text(event.name, style = MaterialTheme.typography.titleMedium)
@@ -72,11 +84,19 @@ fun EventsScreen(
                                         style = MaterialTheme.typography.bodySmall,
                                     )
                                 }
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                )
+                                Surface(
+                                    shape = CircleShape,
+                                    color = Color(0xFF3510A8),
+                                    modifier = Modifier.size(40.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                                        contentDescription = null,
+                                        tint = Color.White,
+                                        modifier = Modifier.padding(10.dp)
+                                    )
+
+                                }
                             }
                         }
                     }
