@@ -37,6 +37,7 @@ $routes->post('logout', 'Auth::logout', ['as' => 'auth.logout', 'filter' => 'csr
 $routes->get('contacto', 'Contact::index', ['as' => 'contact']);
 
 $routes->get('perfil', 'Profile::index', ['as' => 'profile']);
+$routes->get('perfil/entradas', 'Profile::tickets', ['as' => 'profile.tickets']);
 $routes->post('perfil', 'Profile::update', ['as' => 'profile.update', 'filter' => 'csrf']);
 //Ruta login
 $routes->post('api/v1/auth/login', 'Api\V1\Auth::login');

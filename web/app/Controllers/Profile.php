@@ -35,6 +35,21 @@ class Profile extends BaseController
         ]);
     }
 
+    public function tickets(): string|ResponseInterface
+    {
+        if (! session()->get('user_logged_in')) {
+            return redirect()->route('auth.login')->with('loginError', 'Inicia sesiÃ³n para ver tus entradas.');
+        }
+
+        // Datos de demostraciÃ³n hasta conectar las compras con la base de datos.
+        $tickets = [
+            ['id' => 'festival-waves', 'title' => 'Festival Waves 2025', 'category' => 'Festival', 'date' => '12 â€“ 14 Jul 2025', 'city' => 'Madrid, EspaÃ±a', 'image' => 'festival.jpg', 'quantity' => 2, 'ticket_type' => 'Entrada General', 'code' => 'EVT-784392'],
+            ['id' => 'sound-night', 'title' => 'Sound Night', 'category' => 'Concierto', 'date' => '25 Jul 2025', 'city' => 'Barcelona, EspaÃ±a', 'image' => 'hero-concert.jpg', 'quantity' => 1, 'ticket_type' => 'Entrada General', 'code' => 'EVT-784393'],
+        ];
+
+        return view('profile/tickets', ['tickets' => $tickets]);
+    }
+
     public function update(): ResponseInterface
     {
         if (! session()->get('user_logged_in')) {

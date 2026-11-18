@@ -12,7 +12,7 @@
         <aside class="profile-sidebar" aria-label="Menú de cuenta">
             <nav>
                 <a class="profile-side-link is-active" href="<?= esc(url_to('profile'), 'attr') ?>" aria-current="page"><span class="material-symbols-rounded" aria-hidden="true">person</span>Mi perfil</a>
-                <button class="profile-side-link" type="button" data-profile-notice="Tus entradas estarán disponibles aquí cuando conectemos tu cuenta."><span class="material-symbols-rounded" aria-hidden="true">confirmation_number</span>Mis entradas</button>
+                <a class="profile-side-link" href="<?= esc(url_to('profile.tickets'), 'attr') ?>"><span class="material-symbols-rounded" aria-hidden="true">confirmation_number</span>Mis entradas</a>
                 <button class="profile-side-link" type="button" data-profile-notice="La configuración de la cuenta se habilitará próximamente."><span class="material-symbols-rounded" aria-hidden="true">settings</span>Configuración</button>
                 <form action="<?= esc(url_to('auth.logout'), 'attr') ?>" method="post">
                     <?= csrf_field() ?>
