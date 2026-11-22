@@ -10,7 +10,7 @@
     </ol>
     <?php if ($success && $event): ?>
         <section class="confirmation-banner" aria-labelledby="confirmation-title">
-            <div class="confirmation-art" aria-hidden="true"><span class="confirmation-spark spark-one">auto_awesome</span><span class="confirmation-spark spark-two">auto_awesome</span><span class="confirmation-spark spark-three">flare</span><span class="material-symbols-rounded confirmation-ticket">confirmation_number</span><span class="material-symbols-rounded confirmation-check">check</span></div>
+            <div class="confirmation-art" style="overflow:hidden;border-radius:24px;background:#f5f0ff"><img src="<?= esc(asset_url('assets/images/confirmation-art.png'), 'attr') ?>" alt="Entrada pagada" style="position:relative;z-index:1;width:100%;height:100%;object-fit:contain"></div>
             <div class="confirmation-copy"><h1 id="confirmation-title">¡Compra confirmada!</h1><p>Hemos enviado tus entradas a<br class="confirmation-desktop-break"> tu correo electrónico.</p><div class="confirmation-notice"><span class="material-symbols-rounded" aria-hidden="true">mail</span><div><strong>Revisa tu bandeja de entrada</strong><span>Te hemos enviado un correo con tus entradas y el detalle de la compra.</span></div></div></div>
         </section>
         <section class="purchase-detail" aria-labelledby="purchase-detail-title"><h2 id="purchase-detail-title">Detalle de la compra</h2>

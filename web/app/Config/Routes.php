@@ -24,6 +24,8 @@ $routes->get('eventos/(:segment)', 'Events::show/$1', ['as' => 'events.show']);
 // CHECKOUT Y REDSYS (sin persistencia hasta conectar la base de datos)
 $routes->get('checkout/(:segment)', 'Checkout::show/$1', ['as' => 'checkout.show']);
 $routes->post('checkout/(:segment)/redsys', 'Checkout::start/$1', ['as' => 'checkout.start', 'filter' => 'csrf']);
+$routes->post('checkout/(:segment)/paypal/order', 'Checkout::paypalCreateOrder/$1', ['as' => 'checkout.paypal.create']);
+$routes->post('checkout/(:segment)/paypal/capture', 'Checkout::paypalCaptureOrder/$1', ['as' => 'checkout.paypal.capture']);
 $routes->match(['get', 'post'], 'pago/confirmado', 'Checkout::success', ['as' => 'checkout.success']);
 $routes->match(['get', 'post'], 'pago/cancelado', 'Checkout::failure', ['as' => 'checkout.failure']);
 $routes->post('pago/redsys/notificacion', 'Checkout::notify', ['as' => 'checkout.notify']);

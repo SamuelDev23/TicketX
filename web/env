@@ -91,3 +91,10 @@ email.smtpTimeout = 10
 email.fromEmail = eventik@gmail.com
 email.fromName = Eventik
 email.purchaseRecipient = scottsamuel2005@gmail.com
+
+# PAYPAL - solo Sandbox
+paypal.enabled = true
+paypal.environment = sandbox
+paypal.clientId = AcmIDc02YDd77mIRKTwSQdlGsfxX1SKBIAd4jkNn-3uNnTMV2d2ZQ2yZd8NlQ2jJyKor2u0T7THl5bbV
+paypal.clientSecret = EAOHqAmsfgqXp163_QM9PwHsl2hfKsYayspzBkLRBYkJt5jKtaB-3pZnznSq0XOU1cEaLLV2Ov7yaW0_
+paypal.currency = EUR
