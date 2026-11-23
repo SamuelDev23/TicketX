@@ -15,6 +15,9 @@ $routes->post('erp/eventos/(:num)', 'Erp\Events::update/$1', ['as' => 'erp-event
 $routes->post('erp/eventos/(:num)/eliminar', 'Erp\Events::delete/$1', ['as' => 'erp-events-delete', 'filter' => ['erpAdmin', 'csrf']]);
 $routes->get('erp/tickets', 'Erp\Tickets::index', ['as' => 'erp-tickets', 'filter' => 'erpAdmin']);
 $routes->get('erp/empleados', 'Erp\Employees::index', ['as' => 'erp-employees', 'filter' => 'erpAdmin']);
+$routes->post('erp/empleados', 'Erp\Employees::create', ['as' => 'erp-employees-create', 'filter' => ['erpAdmin', 'csrf']]);
+$routes->post('erp/empleados/(:num)', 'Erp\Employees::update/$1', ['as' => 'erp-employees-update', 'filter' => ['erpAdmin', 'csrf']]);
+$routes->post('erp/empleados/(:num)/eliminar', 'Erp\Employees::delete/$1', ['as' => 'erp-employees-delete', 'filter' => ['erpAdmin', 'csrf']]);
 $routes->get('api/v1/health', 'Api\V1\Health::index', ['as' => 'api-health']);
 
 //EVENTOS

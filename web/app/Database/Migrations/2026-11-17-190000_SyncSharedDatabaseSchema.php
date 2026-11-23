@@ -56,11 +56,17 @@ class SyncSharedDatabaseSchema extends Migration
             return;
         }
 
+        $renamedStartDate = false;
+
         if ($this->db->fieldExists('fecha', 'eventos') && ! $this->db->fieldExists('fecha_inicio', 'eventos')) {
             $this->db->query('ALTER TABLE eventos CHANGE fecha fecha_inicio DATETIME NOT NULL');
+            $renamedStartDate = true;
         }
 
-        if (! $this->db->fieldExists('fecha_inicio', 'eventos')) {
+        // fieldExists() caches the table metadata during this request. After
+        // renaming `fecha`, that cache may still report that `fecha_inicio`
+        // does not exist and cause a duplicate-column error.
+        if (! $renamedStartDate && ! $this->db->fieldExists('fecha_inicio', 'eventos')) {
             $this->forge->addColumn('eventos', [
                 'fecha_inicio' => [
                     'type' => 'DATETIME',

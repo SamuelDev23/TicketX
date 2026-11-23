@@ -4,13 +4,27 @@ namespace App\Controllers\Erp;
 
 use App\Controllers\BaseController;
 use App\Models\EventoModel;
+use CodeIgniter\HTTP\Files\UploadedFile;
 use CodeIgniter\HTTP\RedirectResponse;
+use RuntimeException;
+use Throwable;
 
 class Events extends BaseController
 {
+    private const MAX_IMAGES = 5;
+
+    private const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+
+    private const IMAGE_EXTENSIONS = [
+        'image/jpeg' => 'jpg',
+        'image/png'  => 'png',
+        'image/webp' => 'webp',
+    ];
+
     public function index(): string
     {
-        $events = db_connect()->query(
+        $db = db_connect();
+        $events = $db->query(
             "SELECT e.*,
                 COALESCE((SELECT SUM(te.aforo) FROM tipos_entrada te WHERE te.evento_id = e.id), 0) AS capacidad,
                 COALESCE((SELECT COUNT(*) FROM entradas en JOIN tipos_entrada te2 ON te2.id = en.tipo_entrada_id WHERE te2.evento_id = e.id), 0) AS vendidos,
@@ -19,6 +33,16 @@ class Events extends BaseController
              FROM eventos e
              ORDER BY e.fecha_inicio DESC"
         )->getResultArray();
+
+        $imagesByEvent = [];
+        foreach ($db->table('evento_imagenes')->orderBy('evento_id')->orderBy('orden')->get()->getResultArray() as $image) {
+            $image['url'] = asset_url($image['ruta']);
+            $imagesByEvent[(int) $image['evento_id']][] = $image;
+        }
+        foreach ($events as &$event) {
+            $event['imagenes'] = $imagesByEvent[(int) $event['id']] ?? [];
+        }
+        unset($event);
 
         return view('erp/events/index', [
             'events'  => $events,
@@ -42,20 +66,35 @@ class Events extends BaseController
     public function delete(int $id): RedirectResponse
     {
         $db = db_connect();
+        if (! $db->table('eventos')->where('id', $id)->get()->getRowArray()) {
+            return redirect()->route('erp-events')->with('error', 'El evento indicado no existe.');
+        }
+
         $soldRow = $db->query(
             'SELECT COUNT(*) AS total FROM entradas en JOIN tipos_entrada te ON te.id = en.tipo_entrada_id WHERE te.evento_id = ?',
             [$id]
         )->getRowArray();
-        $sold = (int) ($soldRow['total'] ?? 0);
-
-        if ($sold > 0) {
+        if ((int) ($soldRow['total'] ?? 0) > 0) {
             return redirect()->route('erp-events')->with('error', 'No se puede eliminar un evento que ya tiene tickets vendidos.');
         }
+
+        $imagePaths = array_column(
+            $db->table('evento_imagenes')->select('ruta')->where('evento_id', $id)->get()->getResultArray(),
+            'ruta'
+        );
 
         $db->transStart();
         $db->table('tipos_entrada')->where('evento_id', $id)->delete();
         $db->table('eventos')->where('id', $id)->delete();
         $db->transComplete();
+
+        if (! $db->transStatus()) {
+            return redirect()->route('erp-events')->with('error', 'No se pudo eliminar el evento.');
+        }
+
+        foreach ($imagePaths as $path) {
+            $this->deleteImageFile($path);
+        }
 
         return redirect()->route('erp-events')->with('success', 'Evento eliminado correctamente.');
     }
@@ -63,6 +102,11 @@ class Events extends BaseController
     private function persist(?int $id = null): RedirectResponse
     {
         $creating = $id === null;
+        $db = db_connect();
+        if (! $creating && ! $db->table('eventos')->where('id', $id)->get()->getRowArray()) {
+            return redirect()->route('erp-events')->with('error', 'El evento indicado no existe.');
+        }
+
         $input = [
             'id'           => $id,
             'nombre'       => trim((string) $this->request->getPost('nombre')),
@@ -85,18 +129,33 @@ class Events extends BaseController
         ];
 
         if (! $this->validateData($input, $rules)) {
-            return redirect()->route('erp-events')
-                ->with('error', 'Revisa los datos del evento.')
-                ->with('errors', $this->validator->getErrors())
-                ->with('eventInput', $input);
+            return $this->invalidInput($input, $this->validator->getErrors());
         }
 
         $start = \DateTimeImmutable::createFromFormat('Y-m-d\TH:i', $input['fecha_inicio']);
         $end = \DateTimeImmutable::createFromFormat('Y-m-d\TH:i', $input['fecha_fin']);
         if (! $start || ! $end || $end < $start) {
-            return redirect()->route('erp-events')
-                ->with('error', 'La fecha final debe ser posterior a la fecha inicial.')
-                ->with('eventInput', $input);
+            return $this->invalidInput($input, ['fecha_fin' => 'La fecha final debe ser posterior a la fecha inicial.']);
+        }
+
+        $existingImages = $creating
+            ? []
+            : $db->table('evento_imagenes')->where('evento_id', $id)->orderBy('orden')->get()->getResultArray();
+        $existingById = array_column($existingImages, null, 'id');
+        $deleteIds = array_values(array_unique(array_map(
+            'intval',
+            (array) $this->request->getPost('eliminar_imagenes')
+        )));
+        $deleteIds = array_values(array_filter($deleteIds, static fn (int $imageId): bool => isset($existingById[$imageId])));
+
+        $uploads = array_values(array_filter(
+            $this->request->getFileMultiple('imagenes') ?? [],
+            static fn (UploadedFile $file): bool => $file->getError() !== UPLOAD_ERR_NO_FILE
+        ));
+        $remainingCount = count($existingImages) - count($deleteIds);
+        $uploadErrors = $this->validateUploads($uploads, self::MAX_IMAGES - $remainingCount);
+        if ($uploadErrors !== []) {
+            return $this->invalidInput($input, $uploadErrors);
         }
 
         $eventData = [
@@ -108,23 +167,17 @@ class Events extends BaseController
             'estado'       => $input['estado'],
         ];
 
-        $db = db_connect();
-        $db->transStart();
-        $model = new EventoModel();
-        if ($id === null) {
-            $id = (int) $model->insert($eventData, true);
-            $db->table('tipos_entrada')->insert([
-                'evento_id' => $id,
-                'nombre' => 'General',
-                'precio' => 0,
-                'aforo' => (int) $input['capacidad'],
-                'created_at' => date('Y-m-d H:i:s'),
-                'updated_at' => date('Y-m-d H:i:s'),
-            ]);
-        } else {
-            $model->update($id, $eventData);
-            $types = $db->table('tipos_entrada')->where('evento_id', $id)->orderBy('id')->get()->getResultArray();
-            if ($types === []) {
+        $newPaths = [];
+        $pathsToDelete = [];
+        $db->transBegin();
+
+        try {
+            $model = new EventoModel();
+            if ($creating) {
+                $id = (int) $model->insert($eventData, true);
+                if ($id <= 0) {
+                    throw new RuntimeException('No se pudo crear el evento.');
+                }
                 $db->table('tipos_entrada')->insert([
                     'evento_id' => $id,
                     'nombre' => 'General',
@@ -134,15 +187,136 @@ class Events extends BaseController
                     'updated_at' => date('Y-m-d H:i:s'),
                 ]);
             } else {
-                $otherCapacity = array_sum(array_map(static fn ($type) => (int) $type['aforo'], array_slice($types, 1)));
-                $db->table('tipos_entrada')->where('id', $types[0]['id'])->update([
-                    'aforo' => max(1, (int) $input['capacidad'] - $otherCapacity),
-                    'updated_at' => date('Y-m-d H:i:s'),
+                $model->update($id, $eventData);
+                $this->updateCapacity($id, (int) $input['capacidad']);
+            }
+
+            if ($deleteIds !== []) {
+                foreach ($deleteIds as $deleteId) {
+                    $pathsToDelete[] = $existingById[$deleteId]['ruta'];
+                }
+                $db->table('evento_imagenes')->where('evento_id', $id)->whereIn('id', $deleteIds)->delete();
+            }
+
+            $remainingImages = $db->table('evento_imagenes')->where('evento_id', $id)->orderBy('orden')->get()->getResultArray();
+            foreach ($remainingImages as $index => $image) {
+                $db->table('evento_imagenes')->where('id', $image['id'])->update(['orden' => 100 + $index]);
+            }
+            foreach ($remainingImages as $index => $image) {
+                $db->table('evento_imagenes')->where('id', $image['id'])->update(['orden' => $index]);
+            }
+
+            $order = count($remainingImages);
+            foreach ($uploads as $file) {
+                $extension = self::IMAGE_EXTENSIONS[$file->getMimeType()];
+                $relativePath = 'uploads/events/' . $id . '/' . bin2hex(random_bytes(16)) . '.' . $extension;
+                $targetDirectory = dirname(FCPATH . $relativePath);
+                if (! is_dir($targetDirectory) && ! mkdir($targetDirectory, 0775, true) && ! is_dir($targetDirectory)) {
+                    throw new RuntimeException('No se pudo crear la carpeta de imágenes.');
+                }
+
+                $file->move($targetDirectory, basename($relativePath));
+                $newPaths[] = $relativePath;
+                $db->table('evento_imagenes')->insert([
+                    'evento_id' => $id,
+                    'ruta'      => $relativePath,
+                    'orden'     => $order++,
+                    'created_at'=> date('Y-m-d H:i:s'),
                 ]);
             }
+
+            if (! $db->transStatus()) {
+                throw new RuntimeException('La transacción no pudo completarse.');
+            }
+            $db->transCommit();
+        } catch (Throwable) {
+            $db->transRollback();
+            foreach ($newPaths as $path) {
+                $this->deleteImageFile($path);
+            }
+
+            return $this->invalidInput($input, ['imagenes' => 'No se pudo guardar el evento o sus imágenes. Inténtalo de nuevo.']);
         }
-        $db->transComplete();
+
+        foreach ($pathsToDelete as $path) {
+            $this->deleteImageFile($path);
+        }
 
         return redirect()->route('erp-events')->with('success', $creating ? 'Evento creado correctamente.' : 'Evento guardado correctamente.');
+    }
+
+    /**
+     * @param list<UploadedFile> $uploads
+     * @return array<string, string>
+     */
+    private function validateUploads(array $uploads, int $availableSlots): array
+    {
+        if (count($uploads) > max(0, $availableSlots)) {
+            return ['imagenes' => 'Cada evento puede tener un máximo de 5 imágenes.'];
+        }
+
+        foreach ($uploads as $file) {
+            if (! $file->isValid() || $file->hasMoved()) {
+                return ['imagenes' => 'Una de las imágenes no se pudo subir correctamente.'];
+            }
+            if ($file->getSize() > self::MAX_IMAGE_SIZE) {
+                return ['imagenes' => 'Cada imagen debe ocupar 5 MB como máximo.'];
+            }
+            if (! isset(self::IMAGE_EXTENSIONS[$file->getMimeType()])) {
+                return ['imagenes' => 'Solo se permiten imágenes JPEG, PNG o WebP.'];
+            }
+        }
+
+        return [];
+    }
+
+    private function updateCapacity(int $eventId, int $capacity): void
+    {
+        $db = db_connect();
+        $types = $db->table('tipos_entrada')->where('evento_id', $eventId)->orderBy('id')->get()->getResultArray();
+        if ($types === []) {
+            $db->table('tipos_entrada')->insert([
+                'evento_id' => $eventId,
+                'nombre' => 'General',
+                'precio' => 0,
+                'aforo' => $capacity,
+                'created_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s'),
+            ]);
+
+            return;
+        }
+
+        $otherCapacity = array_sum(array_map(static fn (array $type): int => (int) $type['aforo'], array_slice($types, 1)));
+        $db->table('tipos_entrada')->where('id', $types[0]['id'])->update([
+            'aforo' => max(1, $capacity - $otherCapacity),
+            'updated_at' => date('Y-m-d H:i:s'),
+        ]);
+    }
+
+    private function invalidInput(array $input, array $errors): RedirectResponse
+    {
+        return redirect()->route('erp-events')
+            ->with('error', 'Revisa los datos del evento.')
+            ->with('errors', $errors)
+            ->with('eventInput', $input);
+    }
+
+    private function deleteImageFile(string $relativePath): void
+    {
+        $normalizedPath = str_replace('\\', '/', $relativePath);
+        if (! str_starts_with($normalizedPath, 'uploads/events/')) {
+            return;
+        }
+
+        $fullPath = FCPATH . str_replace('/', DIRECTORY_SEPARATOR, $normalizedPath);
+        if (is_file($fullPath)) {
+            unlink($fullPath);
+        }
+
+        $directory = dirname($fullPath);
+        if (is_dir($directory) && count(scandir($directory) ?: []) === 2) {
+            rmdir($directory);
+        }
     }
 }
