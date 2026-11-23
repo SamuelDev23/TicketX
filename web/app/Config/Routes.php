@@ -15,6 +15,9 @@ $routes->post('erp/eventos/(:num)', 'Erp\Events::update/$1', ['as' => 'erp-event
 $routes->post('erp/eventos/(:num)/eliminar', 'Erp\Events::delete/$1', ['as' => 'erp-events-delete', 'filter' => ['erpAdmin', 'csrf']]);
 $routes->get('erp/tickets', 'Erp\Tickets::index', ['as' => 'erp-tickets', 'filter' => 'erpAdmin']);
 $routes->get('erp/empleados', 'Erp\Employees::index', ['as' => 'erp-employees', 'filter' => 'erpAdmin']);
+$routes->post('erp/empleados', 'Erp\Employees::create', ['as' => 'erp-employees-create', 'filter' => ['erpAdmin', 'csrf']]);
+$routes->post('erp/empleados/(:num)', 'Erp\Employees::update/$1', ['as' => 'erp-employees-update', 'filter' => ['erpAdmin', 'csrf']]);
+$routes->post('erp/empleados/(:num)/eliminar', 'Erp\Employees::delete/$1', ['as' => 'erp-employees-delete', 'filter' => ['erpAdmin', 'csrf']]);
 $routes->get('api/v1/health', 'Api\V1\Health::index', ['as' => 'api-health']);
 
 //EVENTOS
@@ -56,6 +59,9 @@ $routes->get('api/v1/eventos/(:num)', 'Api\V1\Eventos::show/$1');
 // Rutas para tipos de entrada
 $routes->get('api/v1/eventos/(:num)/tipos-entrada', 'Api\V1\TiposEntrada::index/$1');
 $routes->get('api/v1/tipos-entrada/(:num)', 'Api\V1\TiposEntrada::show/$1');
+<<<<<<< HEAD
 
 // Consultar estadísticas de entradas de un evento
 $routes->get('api/v1/eventos/(:num)/entradas', 'Api\V1\Entradas::index/$1');
+=======
+>>>>>>> 5f6725ac542d4b1e19bb09e2ba8fc54d2d297c3f
