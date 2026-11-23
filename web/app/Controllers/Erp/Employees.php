@@ -9,7 +9,7 @@ class Employees extends BaseController
     public function index(): string
     {
         $employees = db_connect()->table('usuarios')
-            ->whereIn('rol', ['acceso', 'coordinador'])
+            ->whereIn('rol', ['empleado', 'acceso', 'coordinador'])
             ->orderBy('nombre')
             ->get()
             ->getResultArray();

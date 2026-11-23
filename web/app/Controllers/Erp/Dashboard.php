@@ -12,8 +12,8 @@ class Dashboard extends BaseController
         $metrics = [
             'events'   => (int) $db->table('eventos')->countAllResults(),
             'tickets'  => (int) $db->table('entradas')->countAllResults(),
-            'users'    => (int) $db->table('usuarios')->where('rol', 'comprador')->countAllResults(),
-            'employees'=> (int) $db->table('usuarios')->whereIn('rol', ['acceso', 'coordinador'])->countAllResults(),
+            'users'    => (int) $db->table('usuarios')->whereIn('rol', ['usuario', 'comprador'])->countAllResults(),
+            'employees'=> (int) $db->table('usuarios')->whereIn('rol', ['empleado', 'acceso', 'coordinador'])->countAllResults(),
         ];
 
         $upcoming = $db->query(

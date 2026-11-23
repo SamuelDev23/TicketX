@@ -10,7 +10,7 @@ class CrearEstructuraInicial extends Migration
     {
         // 1. TABLA USUARIOS
         $this->db->query("
-            CREATE TABLE usuarios (
+            CREATE TABLE IF NOT EXISTS usuarios (
                 id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
                 nombre VARCHAR(100) NOT NULL,
                 apellidos VARCHAR(150) NOT NULL,
@@ -29,22 +29,24 @@ class CrearEstructuraInicial extends Migration
 
         // 2. TABLA EVENTOS
         $this->db->query("
-            CREATE TABLE eventos (
+            CREATE TABLE IF NOT EXISTS eventos (
                 id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
                 nombre VARCHAR(150) NOT NULL,
                 descripcion TEXT NULL,
-                lugar VARCHAR(150) NULL,
-                fecha DATETIME NOT NULL,
+                lugar VARCHAR(200) NOT NULL,
+                fecha_inicio DATETIME NOT NULL,
+                fecha_fin DATETIME NOT NULL,
+                estado ENUM('borrador', 'publicado') NOT NULL DEFAULT 'publicado',
                 created_at TIMESTAMP NULL DEFAULT NULL,
                 updated_at TIMESTAMP NULL DEFAULT NULL,
 
-                INDEX idx_eventos_fecha_inicio (fecha)
+                INDEX idx_eventos_fecha_inicio (fecha_inicio)
             ) ENGINE=InnoDB
         ");
 
         // 3. TABLA TIPOS_ENTRADA
         $this->db->query("
-            CREATE TABLE tipos_entrada (
+            CREATE TABLE IF NOT EXISTS tipos_entrada (
                 id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
                 evento_id BIGINT UNSIGNED NOT NULL,
                 nombre VARCHAR(100) NOT NULL,
@@ -66,7 +68,7 @@ class CrearEstructuraInicial extends Migration
 
         // 4. TABLA ENTRADAS
         $this->db->query("
-            CREATE TABLE entradas (
+            CREATE TABLE IF NOT EXISTS entradas (
                 id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
                 usuario_id BIGINT UNSIGNED NOT NULL,
                 tipo_entrada_id BIGINT UNSIGNED NOT NULL,
@@ -103,7 +105,7 @@ class CrearEstructuraInicial extends Migration
 
         // 5. TABLA TOKENS_ACCESO
         $this->db->query("
-            CREATE TABLE tokens_acceso (
+            CREATE TABLE IF NOT EXISTS tokens_acceso (
                 id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
                 usuario_id BIGINT UNSIGNED NOT NULL,
                 token_hash CHAR(64) NOT NULL,

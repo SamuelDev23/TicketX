@@ -25,10 +25,10 @@ VALUES
 
 -- Evento de prueba
 INSERT INTO eventos
-    (nombre, descripcion, lugar, fecha, created_at, updated_at)
+    (nombre, descripcion, lugar, fecha_inicio, fecha_fin, estado, created_at, updated_at)
 VALUES
     ('Concierto TicketX', 'Evento de prueba para validar entradas QR.',
-     'Zaragoza', '2027-06-20 20:00:00',
+     'Zaragoza', '2027-06-20 20:00:00', '2027-06-20 23:00:00', 'publicado',
      NOW(), NOW());
 
 -- Tipos de entrada del evento (evento_id = 1 si la BD está recién creada)

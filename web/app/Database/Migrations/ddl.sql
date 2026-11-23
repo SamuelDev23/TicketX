@@ -38,12 +38,14 @@ CREATE TABLE IF NOT EXISTS eventos (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(150) NOT NULL,
     descripcion TEXT NULL,
-    lugar VARCHAR(150) NULL,
-    fecha DATETIME NOT NULL,
+    lugar VARCHAR(200) NOT NULL,
+    fecha_inicio DATETIME NOT NULL,
+    fecha_fin DATETIME NOT NULL,
+    estado ENUM('borrador', 'publicado') NOT NULL DEFAULT 'publicado',
     created_at TIMESTAMP NULL DEFAULT NULL,
     updated_at TIMESTAMP NULL DEFAULT NULL,
 
-    INDEX idx_eventos_fecha_inicio (fecha)
+    INDEX idx_eventos_fecha_inicio (fecha_inicio)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------
