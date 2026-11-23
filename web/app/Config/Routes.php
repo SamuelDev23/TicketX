@@ -40,3 +40,17 @@ $routes->get('perfil', 'Profile::index', ['as' => 'profile']);
 $routes->post('perfil', 'Profile::update', ['as' => 'profile.update', 'filter' => 'csrf']);
 //Ruta login
 $routes->post('api/v1/auth/login', 'Api\V1\Auth::login');
+
+//Ruta logout
+$routes->post('api/v1/auth/logout', 'Api\V1\Auth::logout');
+
+// Rutas para eventos
+$routes->get('api/v1/eventos', 'Api\V1\Eventos::index');
+
+// Ruta para consultar un evento por su ID
+$routes->get('api/v1/eventos', 'Api\V1\Eventos::index');
+$routes->get('api/v1/eventos/(:num)', 'Api\V1\Eventos::show/$1');
+
+// Rutas para tipos de entrada
+$routes->get('api/v1/eventos/(:num)/tipos-entrada', 'Api\V1\TiposEntrada::index/$1');
+$routes->get('api/v1/tipos-entrada/(:num)', 'Api\V1\TiposEntrada::show/$1');
