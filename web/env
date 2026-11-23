@@ -14,7 +14,7 @@
 # ENVIRONMENT
 #--------------------------------------------------------------------
 
-# CI_ENVIRONMENT = production
+CI_ENVIRONMENT = development
 
 #--------------------------------------------------------------------
 # APP
@@ -30,13 +30,13 @@
 # DATABASE
 #--------------------------------------------------------------------
 
-# database.default.hostname = localhost
-# database.default.database = ci4
-# database.default.username = root
-# database.default.password = root
-# database.default.DBDriver = MySQLi
-# database.default.DBPrefix =
-# database.default.port = 3306
+database.default.hostname = localhost
+database.default.database = ci4
+database.default.username = root
+database.default.password = 
+database.default.DBDriver = MySQLi
+database.default.DBPrefix =
+database.default.port = 3306
 
 # If you use MySQLi as tests, first update the values of Config\Database::$tests.
 # database.tests.hostname = localhost
@@ -67,3 +67,34 @@
 #--------------------------------------------------------------------
 
 # logger.threshold = 4
+
+#--------------------------------------------------------------------
+# REDSYS - configurar primero en sandbox, nunca confirmar pagos por URL
+#--------------------------------------------------------------------
+
+redsys.enabled = true
+redsys.environment = sandbox
+redsys.merchantCode = 263100000
+redsys.terminal = 075
+redsys.secretKey = sq7HjrUOBfKmC576
+redsys.merchantName = Eventik
+
+# SMTP - correo de confirmación de compra
+email.protocol = smtp
+email.smtpHost = localhost
+email.smtpPort = 1025
+email.smtpUser =
+email.smtpPass =
+email.smtpCrypto =
+email.smtpAuthMethod =
+email.smtpTimeout = 10
+email.fromEmail = eventik@gmail.com
+email.fromName = Eventik
+email.purchaseRecipient = scottsamuel2005@gmail.com
+
+# PAYPAL - solo Sandbox
+paypal.enabled = true
+paypal.environment = sandbox
+paypal.clientId = AcmIDc02YDd77mIRKTwSQdlGsfxX1SKBIAd4jkNn-3uNnTMV2d2ZQ2yZd8NlQ2jJyKor2u0T7THl5bbV
+paypal.clientSecret = EAOHqAmsfgqXp163_QM9PwHsl2hfKsYayspzBkLRBYkJt5jKtaB-3pZnznSq0XOU1cEaLLV2Ov7yaW0_
+paypal.currency = EUR
