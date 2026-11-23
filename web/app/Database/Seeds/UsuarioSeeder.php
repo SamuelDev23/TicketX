@@ -6,14 +6,13 @@ use CodeIgniter\Database\Seeder;
 
 class UsuarioSeeder extends Seeder
 {
-    public function run()
+    public function run(): void
     {
         $data = [
             [
                 'nombre'    => 'Andres',
                 'apellidos' => 'Dam',
                 'correo'    => 'empleado@ticketx.com',
-                // Contraseña en claro: "123456" (cámbiala si prefieres otra)
                 'password'  => password_hash('123456', PASSWORD_DEFAULT),
                 'rol'       => 'usuario',
             ],
@@ -22,11 +21,28 @@ class UsuarioSeeder extends Seeder
                 'apellidos' => 'Admin',
                 'correo'    => 'admin@ticketx.com',
                 'password'  => password_hash('123456', PASSWORD_DEFAULT),
-                'rol'       => 'empleado', // O el rol que maneje tu app
-            ]
+                'rol'       => 'empleado',
+            ],
         ];
 
-        // Usamos la tabla 'usuarios' para insertar los registros de golpe
-        $this->db->table('usuarios')->insertBatch($data);
+        $users = $this->db->table('usuarios');
+
+        foreach ($data as $user) {
+            $existing = $users
+                ->select('id')
+                ->where('correo', $user['correo'])
+                ->get()
+                ->getRowArray();
+
+            $user['updated_at'] = date('Y-m-d H:i:s');
+
+            if ($existing !== null) {
+                $users->where('id', $existing['id'])->update($user);
+                continue;
+            }
+
+            $user['created_at'] = $user['updated_at'];
+            $users->insert($user);
+        }
     }
 }
