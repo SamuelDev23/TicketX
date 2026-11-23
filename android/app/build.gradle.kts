@@ -59,7 +59,6 @@ kotlin {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
-<<<<<<< HEAD
 
 dependencies {
     // Compose
@@ -87,5 +86,3 @@ dependencies {
     // Sesión
     implementation("androidx.datastore:datastore-preferences:1.1.1")
 }
-=======
->>>>>>> web
