@@ -135,7 +135,7 @@ class Auth extends BaseController
     }
 
     // Método para verificar si un token es válido
-    public function validarToken(): bool
+    public function validarToken(): ?int
     {
     // Recuperamos el encabezado Authorization
         $autorizacion = $this->request->getHeaderLine('Authorization');
@@ -158,6 +158,6 @@ class Auth extends BaseController
             ->get()
             ->getRowArray();
 
-        return $tokenEncontrado !== null;
+        return $tokenEncontrado ? (int) $tokenEncontrado['usuario_id'] : null;
     }
 }
