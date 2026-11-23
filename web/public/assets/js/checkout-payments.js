@@ -1,0 +1,29 @@
+(() => {
+    const config = window.eventikPaymentConfig;
+    if (!config) return;
+    const form = document.querySelector('#redsys-pay-form');
+    const panels = document.querySelectorAll('[data-payment-panel]');
+    const showError = (id, message) => { const el = document.querySelector(id); if (el) { el.textContent = message; el.hidden = false; } };
+    const post = async (url, values = {}) => {
+        const body = new URLSearchParams({ csrf_test_name: config.csrf, ...config.quantities, ...values });
+        const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' }, body });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'No se pudo procesar el pago.');
+        return data;
+    };
+    document.querySelectorAll('.payment-methods input').forEach((input) => input.addEventListener('change', () => {
+        document.querySelectorAll('.payment-methods label').forEach((label) => label.classList.toggle('is-selected', label.querySelector('input') === input));
+        panels.forEach((panel) => { panel.hidden = panel.dataset.paymentPanel !== input.value; });
+        if (form) form.hidden = input.value !== 'redsys';
+    }));
+    const initPayPal = () => {
+        if (!config.paypalReady || !window.paypal?.Buttons) return;
+        window.paypal.Buttons({
+            style: { layout: 'vertical', shape: 'rect', label: 'paypal' },
+            createOrder: async () => (await post(config.paypalCreateUrl)).id,
+            onApprove: async (data) => { try { const result = await post(config.paypalCaptureUrl, { order_id: data.orderID }); window.location.href = result.redirect; } catch (error) { showError('#paypal-error', error.message); } },
+            onError: (error) => showError('#paypal-error', error.message || 'PayPal no pudo completar el pago.'),
+        }).render('#paypal-button-container');
+    };
+    window.addEventListener('load', initPayPal);
+})();

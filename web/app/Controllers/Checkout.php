@@ -3,8 +3,11 @@
 namespace App\Controllers;
 
 use App\Libraries\RedsysGateway;
+use App\Libraries\PurchaseMailer;
+use App\Libraries\PayPalGateway;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use Config\Redsys;
+use Config\PayPal;
 
 class Checkout extends BaseController
 {
@@ -13,6 +16,7 @@ class Checkout extends BaseController
         $event = $this->findEvent($id);
         $selection = $this->selection($event, (array) $this->request->getGet());
         $redsys = new RedsysGateway(config(Redsys::class));
+        $paypal = new PayPalGateway(config(PayPal::class));
 
         return view('checkout/index', [
             'event' => $event,
@@ -20,8 +24,57 @@ class Checkout extends BaseController
             'categories' => $this->categories(),
             'selection' => $selection,
             'redsysReady' => $redsys->isConfigured(),
+            'paypalReady' => $paypal->isConfigured(),
+            'paypalClientId' => config(PayPal::class)->clientId,
             'paymentError' => session()->getFlashdata('payment_error'),
         ]);
+    }
+
+    public function paypalCreateOrder(string $id)
+    {
+        $event = $this->findEvent($id);
+        $selection = $this->selection($event, (array) $this->request->getPost());
+        $paypal = new PayPalGateway(config(PayPal::class));
+        if (! $paypal->isConfigured()) {
+            return $this->response->setStatusCode(503)->setJSON(['error' => 'PayPal Sandbox no está configurado.']);
+        }
+        try {
+            $order = $paypal->createOrder($selection['totalCents'], $event['title'], $id);
+            return $this->response->setJSON(['id' => $order['id'] ?? null]);
+        } catch (\Throwable $exception) {
+            log_message('error', 'PayPal create order: {message}', ['message' => $exception->getMessage()]);
+            return $this->response->setStatusCode(502)->setJSON(['error' => 'No se pudo crear la orden de PayPal.']);
+        }
+    }
+
+    public function paypalCaptureOrder(string $id)
+    {
+        $event = $this->findEvent($id);
+        $orderId = trim((string) $this->request->getPost('order_id'));
+        $paypal = new PayPalGateway(config(PayPal::class));
+        if (! $paypal->isConfigured() || $orderId === '') {
+            return $this->response->setStatusCode(400)->setJSON(['error' => 'Orden de PayPal inválida.']);
+        }
+        try {
+            $capture = $paypal->captureOrder($orderId);
+            $status = strtoupper((string) ($capture['status'] ?? ''));
+            if ($status !== 'COMPLETED') {
+                return $this->response->setStatusCode(402)->setJSON(['error' => 'PayPal no ha completado el pago.']);
+            }
+            $selection = $this->selection($event, (array) $this->request->getPost());
+            $capture['Ds_Order'] = $orderId;
+            $mailSent = (new PurchaseMailer())->send($event, $selection, $capture);
+            log_message('info', 'PayPal: orden {order} capturada; correo de compra enviado: {sent}.', [
+                'order' => $orderId,
+                'sent' => $mailSent ? 'sí' : 'no',
+            ]);
+            session()->set('paypal_verified_' . $orderId, true);
+            $query = http_build_query(['event' => $id] + $selection['quantities'] + ['provider' => 'paypal', 'paypal_order' => $orderId]);
+            return $this->response->setJSON(['redirect' => url_to('checkout.success') . '?' . $query]);
+        } catch (\Throwable $exception) {
+            log_message('error', 'PayPal capture order: {message}', ['message' => $exception->getMessage()]);
+            return $this->response->setStatusCode(502)->setJSON(['error' => 'No se pudo capturar el pago de PayPal.']);
+        }
     }
 
     public function start(string $id)
@@ -39,9 +92,9 @@ class Checkout extends BaseController
         $redirect = $redsys->createRedirect(
             $selection['totalCents'],
             $event['title'] . ' · ' . $selection['count'] . ' entradas',
-            url_to('checkout.success') . '?event=' . rawurlencode($id),
-            url_to('checkout.failure') . '?event=' . rawurlencode($id),
-            url_to('checkout.notify'),
+            url_to('checkout.success') . '?' . http_build_query(['event' => $id] + $selection['quantities']),
+            url_to('checkout.failure') . '?' . http_build_query(['event' => $id] + $selection['quantities']),
+            url_to('checkout.notify') . '?' . http_build_query(['event' => $id] + $selection['quantities']),
         );
 
         return view('checkout/redirect', $redirect);
@@ -55,13 +108,23 @@ class Checkout extends BaseController
         $verified = $redsys->verifyResponse(is_string($parameters) ? $parameters : null, is_string($signature) ? $signature : null);
         $eventId = (string) ($this->request->getGet('event') ?? '');
         $event = $eventId !== '' ? $this->findEventOrNull($eventId) : null;
+        $selection = $event !== null ? $this->selection($event, (array) $this->request->getGet()) : null;
 
         $responseCode = $verified['Ds_Response'] ?? $verified['DS_RESPONSE'] ?? null;
-        $successful = $verified !== null && is_numeric($responseCode) && (int) $responseCode >= 0 && (int) $responseCode <= 99;
+        $paypalOrder = trim((string) $this->request->getGet('paypal_order'));
+        $paypalVerified = $this->request->getGet('provider') === 'paypal'
+            && $paypalOrder !== ''
+            && session()->get('paypal_verified_' . $paypalOrder) === true;
+        if ($paypalVerified) {
+            session()->remove('paypal_verified_' . $paypalOrder);
+        }
+        $successful = $paypalVerified || ($verified !== null && is_numeric($responseCode) && (int) $responseCode >= 0 && (int) $responseCode <= 99);
 
         return view('checkout/result', [
             'success' => $successful,
             'event' => $event,
+            'selection' => $selection,
+            'categories' => $this->categories(),
             'response' => $verified,
         ]);
     }
@@ -73,6 +136,8 @@ class Checkout extends BaseController
         return view('checkout/result', [
             'success' => false,
             'event' => $eventId !== '' ? $this->findEventOrNull($eventId) : null,
+            'selection' => null,
+            'categories' => $this->categories(),
             'response' => null,
         ]);
     }
@@ -92,6 +157,15 @@ class Checkout extends BaseController
 
         $responseCode = $verified['Ds_Response'] ?? $verified['DS_RESPONSE'] ?? null;
         $successful = is_numeric($responseCode) && (int) $responseCode >= 0 && (int) $responseCode <= 99;
+
+        if ($successful) {
+            $eventId = (string) ($this->request->getGet('event') ?? '');
+            $event = $eventId !== '' ? $this->findEventOrNull($eventId) : null;
+            if ($event !== null) {
+                $selection = $this->selection($event, (array) $this->request->getGet());
+                (new PurchaseMailer())->send($event, $selection, $verified);
+            }
+        }
 
         // Punto de integración futuro: actualizar aquí el pedido persistido solo si $successful es true.
         log_message('info', 'Redsys: notificación válida para el pedido {order}; autorizada: {successful}.', [
