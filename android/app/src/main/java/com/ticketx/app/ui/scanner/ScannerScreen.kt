@@ -47,8 +47,8 @@ fun ScannerScreen(
             modifier = Modifier.fillMaxSize()
         ) {
             AppHeader(
-                title = "Elegir evento",
-                subtitle = "Elige un evento"
+                title = "Lector de QR",
+                subtitle = "Escanea la entrada"
             )
 
             Column(
