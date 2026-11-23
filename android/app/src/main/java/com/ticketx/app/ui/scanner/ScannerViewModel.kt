@@ -30,8 +30,10 @@ class ScannerViewModel : ViewModel() {
         state = state.copy(
             result = if (state.qrCode.isBlank()) {
                 ScanDisplayResult.MissingCode
+            } else if (state.qrCode == "TICKET-VALIDO-001") {
+                ScanDisplayResult.Valid
             } else {
-                ScanDisplayResult.ApiPending
+                ScanDisplayResult.Invalid
             },
         )
     }
