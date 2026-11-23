@@ -59,9 +59,11 @@ $routes->get('api/v1/eventos/(:num)', 'Api\V1\Eventos::show/$1');
 // Rutas para tipos de entrada
 $routes->get('api/v1/eventos/(:num)/tipos-entrada', 'Api\V1\TiposEntrada::index/$1');
 $routes->get('api/v1/tipos-entrada/(:num)', 'Api\V1\TiposEntrada::show/$1');
-<<<<<<< HEAD
+
 
 // Consultar estadísticas de entradas de un evento
 $routes->get('api/v1/eventos/(:num)/entradas', 'Api\V1\Entradas::index/$1');
-=======
->>>>>>> 5f6725ac542d4b1e19bb09e2ba8fc54d2d297c3f
+
+
+$routes->post('api/v1/validacionentrada', 'Api\V1\ValidacionEntrada::validar');
+
