@@ -29,10 +29,6 @@
 
             <section class="profile-card" aria-labelledby="personal-info-title">
                 <div class="profile-summary">
-                    <div class="profile-avatar-wrap">
-                        <?php $initials = mb_strtoupper(mb_substr($user['nombre'], 0, 1) . mb_substr($user['apellidos'], 0, 1)); ?>
-                        <div class="profile-avatar" aria-label="Avatar de <?= esc(trim($user['nombre'] . ' ' . $user['apellidos']), 'attr') ?>"><span class="profile-avatar-initials" aria-hidden="true"><?= esc($initials) ?></span></div>
-                    </div>
                     <div><h2><?= esc(trim($user['nombre'] . ' ' . $user['apellidos'])) ?></h2><p><?= esc($user['correo']) ?></p></div>
                 </div>
 

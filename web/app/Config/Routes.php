@@ -31,8 +31,9 @@ $routes->match(['get', 'post'], 'pago/cancelado', 'Checkout::failure', ['as' => 
 $routes->post('pago/redsys/notificacion', 'Checkout::notify', ['as' => 'checkout.notify']);
 
 // ACCESO
-$routes->get('registro', 'Auth::register', ['as' => 'auth.register']);
+$routes->match(['GET', 'POST'], 'registro', 'Auth::register', ['as' => 'auth.register', 'filter' => 'csrf']);
 $routes->match(['GET', 'POST'], 'login', 'Auth::login', ['as' => 'auth.login', 'filter' => 'csrf']);
+$routes->post('auth/google', 'Auth::google', ['as' => 'auth.google', 'filter' => 'csrf']);
 $routes->post('logout', 'Auth::logout', ['as' => 'auth.logout', 'filter' => 'csrf']);
 
 // CONTACTO (formulario de interfaz; el envio real se conectara mas adelante)

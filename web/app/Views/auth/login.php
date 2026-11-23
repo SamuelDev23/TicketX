@@ -31,7 +31,8 @@
                 <button class="submit-button" type="submit">Entrar</button>
             </form>
             <div class="auth-divider"><span>o</span></div>
-            <button class="google-button" type="button"><?= view('components/google_logo') ?>Continuar con Google</button>
+            <button class="google-custom-button" type="button" data-google-mode="login" data-google-endpoint="<?= esc(url_to('auth.google'), 'attr') ?>" data-google-client-id="<?= esc((string) env('google.clientId', ''), 'attr') ?>"><?= view('components/google_logo') ?><span>Continuar con Google</span></button>
+            <p class="form-message google-message" role="alert" aria-live="polite"></p>
             <p class="auth-switch">¿No tienes cuenta? <a href="<?= esc(url_to('auth.register'), 'attr') ?>">Regístrate</a></p>
         </div>
     </section>

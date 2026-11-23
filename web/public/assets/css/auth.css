@@ -12,3 +12,4 @@
 .register-art{display:flex;align-items:center;justify-content:center;border-radius:0}
 .register-art img{width:100%;height:100%;object-fit:contain;filter:none;border-radius:0}
 .register-art:after,.register-art>.material-symbols-rounded{display:none}
+.google-custom-button{display:flex;align-items:center;justify-content:center;gap:14px;width:min(420px,100%);min-height:62px;margin:0 auto;padding:0 24px;border:1px solid #d8d2ee;border-radius:14px;color:#10083c;background:#fff;font-size:1.05rem;font-weight:750;cursor:pointer;transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease}.google-custom-button:hover{border-color:#5d16e5;box-shadow:0 5px 18px rgba(93,22,229,.15);transform:translateY(-1px)}.google-custom-button:focus-visible{outline:3px solid rgba(93,22,229,.22);outline-offset:3px}.google-custom-button .google-logo{width:29px;height:29px;flex:none}.google-message{margin-top:10px;text-align:center}

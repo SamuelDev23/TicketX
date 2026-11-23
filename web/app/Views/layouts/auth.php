@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="<?= esc(asset_url('assets/css/auth.css'), 'attr') ?>">
     <script src="<?= esc(asset_url('assets/js/home.js'), 'attr') ?>" defer></script>
     <script src="<?= esc(asset_url('assets/js/auth.js'), 'attr') ?>" defer></script>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="auth-page <?= esc($this->renderSection('bodyClass'), 'attr') ?>">
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
