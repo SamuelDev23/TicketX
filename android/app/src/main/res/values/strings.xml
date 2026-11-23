@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Eventik</string>
+    <string name="app_name">TicketX</string>
     <string name="connection_idle">Comprueba la conexión con la API de TicketX.</string>
     <string name="connection_check">Comprobar conexión</string>
     <string name="connection_checking">Conectando…</string>
     <string name="connection_ok">API disponible</string>
     <string name="connection_error">No se pudo conectar con la API de TicketX.</string>
     <string name="connection_unconfigured">Configura la URL de la API al compilar la app.</string>
+<<<<<<< HEAD
     <string name="splash_loading">Preparando el control de acceso…</string>
     <string name="welcome_subtitle">Portal del empleado · Control de entradas</string>
     <string name="staff_access">Acceso de empleados</string>
@@ -30,4 +31,6 @@
     <string name="scanner_valid">Entrada válida</string>
     <string name="scanner_invalid">Entrada no válida</string>
     <string name="scanner_next">Preparar siguiente lectura</string>
+=======
+>>>>>>> web
 </resources>
