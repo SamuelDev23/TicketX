@@ -1,10 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">TicketX</string>
+    <string name="app_name">Eventik</string>
     <string name="connection_idle">Comprueba la conexión con la API de TicketX.</string>
     <string name="connection_check">Comprobar conexión</string>
     <string name="connection_checking">Conectando…</string>
     <string name="connection_ok">API disponible</string>
     <string name="connection_error">No se pudo conectar con la API de TicketX.</string>
     <string name="connection_unconfigured">Configura la URL de la API al compilar la app.</string>
+    <string name="splash_loading">Preparando el control de acceso…</string>
+    <string name="welcome_subtitle">Portal del empleado · Control de entradas</string>
+    <string name="staff_access">Acceso de empleados</string>
+    <string name="back">Volver</string>
+    <string name="login_title">Acceso de personal</string>
+    <string name="login_subtitle">Inicia sesión con las credenciales de empleado.</string>
+    <string name="employee_id">Usuario o identificador</string>
+    <string name="password">Contraseña</string>
+    <string name="login_action">Entrar al control de accesos</string>
+    <string name="login_api_pending">El inicio de sesión real requiere el endpoint de la API.</string>
+    <string name="login_local_demo">Modo local de pruebas\nUsuario: %1$s\nContraseña: %2$s</string>
+    <string name="events_title">Elige un evento</string>
+    <string name="events_refresh">Volver a consultar</string>
+    <string name="scanner_title">Lector QR</string>
+    <string name="scanner_event">Evento #%1$d</string>
+    <string name="scanner_input">Código QR</string>
+    <string name="scanner_validate">Comprobar entrada</string>
+    <string name="scanner_ready">Escanea un QR o introduce su contenido. El lector HID puede enviar el código y pulsar Intro.</string>
+    <string name="scanner_missing">Introduce o escanea un código QR.</string>
+    <string name="scanner_api_pending">La API aún no dispone de un endpoint de validación. No se ha marcado la entrada como válida ni inválida.</string>
+    <string name="scanner_valid">Entrada válida</string>
+    <string name="scanner_invalid">Entrada no válida</string>
+    <string name="scanner_next">Preparar siguiente lectura</string>
 </resources>
