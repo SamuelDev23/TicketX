@@ -85,7 +85,7 @@ class Auth extends BaseController
             ->setStatusCode(200)
             ->setJSON([
                 'mensaje' => 'Inicio de sesión correcto',
-                'token' => $token,
+                'token' => $tokenHash,
                 'expires_at' => $fechaCaducidad,
                 'usuario' => [
                     'id' => $usuario['id'],
