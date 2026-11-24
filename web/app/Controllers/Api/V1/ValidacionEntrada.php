@@ -28,8 +28,9 @@ class ValidacionEntrada extends BaseController
 
     // Buscamos en tokens_acceso el usuario asociado al token
     $user_id = $this->db->table('tokens_acceso')
-        ->select('usuario_id', 'token_hash')
-        ->where('token_acceso.token_hash', $token); 
+        ->select('usuario_id, token_hash')
+        ->where('tokens_acceso.token_hash', $token)->get()->getRow()
+        ->usuario_id ;
 
 
        $datos = $this->request->getJSON(true);

@@ -50,7 +50,7 @@ $routes->post('api/v1/auth/login', 'Api\V1\Auth::login');
 
 
 
-$routes->group('api/v1/', static function($routes) {
+$routes->group('api/v1/', ['filter' => 'apiAuth'], static function($routes) {
 
     //Ruta logout
     $routes->post('auth/logout', 'Api\V1\Auth::logout');

@@ -19,27 +19,26 @@ class ApiAuthFilter implements FilterInterface
         $autorizacion = $request->getHeaderLine('Authorization');
 
         if (!str_starts_with($autorizacion, 'Bearer ')) {
-            return false;
+            $res=  new Response(null);
+            $res->setContentType('application/json')->setStatusCode(401)->setJSON(['mensaje' => 'Inicio de sesión incorrecto',]);
+            return $res;
         }
 
     // Extraemos el token
         $token = substr($autorizacion, 7);
 
-    // Calculamos el hash
-        $tokenHash = hash('sha256', $token);
-
     // Buscamos un token que no haya caducado ni sido revocado
         $tokenEncontrado = $db->table('tokens_acceso')
-            ->where('token_hash', $tokenHash)
+            ->where('token_hash', $token)
             ->where('expires_at >', date('Y-m-d H:i:s'))
             ->where('revoked_at', null)
             ->get()
             ->getRowArray();
         if ($tokenEncontrado == null){
-
             $res=  new Response(null);
-            $res->setContentType('application/json')->setStatusCode(401)->setJSON(['mensaje' => 'Inicio de sesión correcto',]);
+            $res->setContentType('application/json')->setStatusCode(401)->setJSON(['mensaje' => 'Inicio de sesión incorrecto',]);
             return $res;
+            
         }
         return null;
     }
