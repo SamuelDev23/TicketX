@@ -2,12 +2,14 @@
 
 namespace App\Controllers;
 
+use App\Libraries\EventCatalog;
+
 class Home extends BaseController
 {
     public function index(): string
     {
         return view('home', [
-            'events' => require APPPATH . 'Data/events.php',
+            'events' => (new EventCatalog())->all(),
             'categories' => [
                 'conciertos' => ['label' => 'Conciertos', 'icon' => 'music_note'],
                 'festivales' => ['label' => 'Festivales', 'icon' => 'festival'],

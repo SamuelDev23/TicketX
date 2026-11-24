@@ -75,12 +75,22 @@
         <div class="modal-header"><h2 data-form-title>Nuevo evento</h2><button type="button" data-modal-close aria-label="Cerrar">×</button></div>
         <div class="event-form-grid">
             <label>Nombre del evento <b>*</b><input name="nombre" maxlength="150" required></label>
+            <label>Ciudad <b>*</b><select name="ciudad" required>
+                <?php foreach (['A Coruña', 'Albacete', 'Alicante', 'Almería', 'Ávila', 'Badajoz', 'Barcelona', 'Bilbao', 'Burgos', 'Cáceres', 'Cádiz', 'Castellón de la Plana', 'Ceuta', 'Ciudad Real', 'Córdoba', 'Cuenca', 'Girona', 'Granada', 'Guadalajara', 'Huelva', 'Huesca', 'Jaén', 'Las Palmas de Gran Canaria', 'León', 'Lleida', 'Logroño', 'Lugo', 'Madrid', 'Málaga', 'Melilla', 'Mérida', 'Murcia', 'Ourense', 'Oviedo', 'Palencia', 'Pamplona', 'Pontevedra', 'Salamanca', 'San Sebastián', 'Santa Cruz de Tenerife', 'Santander', 'Segovia', 'Sevilla', 'Soria', 'Tarragona', 'Teruel', 'Toledo', 'Valencia', 'Valladolid', 'Vitoria-Gasteiz', 'Zamora', 'Zaragoza'] as $city): ?><option value="<?= esc($city, 'attr') ?>"><?= esc($city) ?></option><?php endforeach ?>
+            </select></label>
+            <label>Categoría <b>*</b><select name="categoria" required><option value="conciertos">Conciertos</option><option value="festivales">Festivales</option><option value="teatro">Teatro</option><option value="deportes">Deportes</option><option value="comedia">Comedia</option></select></label>
             <label>Ubicación <b>*</b><input name="lugar" maxlength="200" required></label>
             <label class="span-row">Descripción <b>*</b><textarea name="descripcion" rows="4" maxlength="2000" required></textarea></label>
             <label>Fecha de inicio <b>*</b><input name="fecha_inicio" type="datetime-local" required></label>
             <label>Fecha de fin <b>*</b><input name="fecha_fin" type="datetime-local" required></label>
             <label>Capacidad total <b>*</b><input name="capacidad" type="number" min="1" required></label>
             <label>Estado <b>*</b><select name="estado" required><option value="publicado">Publicado</option><option value="borrador">Borrador</option></select></label>
+            <label>Precio General (€) <b>*</b><input name="precio_general" type="number" min="0" step="0.01" required></label>
+            <label>Precio VIP (€) <input name="precio_vip" type="number" min="0" step="0.01"></label>
+            <label>Precio Premium (€) <input name="precio_premium" type="number" min="0" step="0.01"></label>
+            <label>Edad mínima <b>*</b><input name="edad_minima" type="number" min="0" max="100" required></label>
+            <label class="span-row">Line up <textarea name="lineup" rows="4" maxlength="5000" placeholder="Artistas, horarios y programación..."></textarea></label>
+            <label class="span-row">Preguntas frecuentes <textarea name="preguntas_frecuentes" rows="5" maxlength="5000" placeholder="Una pregunta y su respuesta por línea..."></textarea></label>
             <div class="event-image-manager span-row">
                 <label>Imágenes del evento <input name="imagenes[]" type="file" accept="image/jpeg,image/png,image/webp" multiple data-event-images></label>
                 <p class="field-help">Hasta 5 imágenes JPEG, PNG o WebP. Máximo 5 MB por imagen.</p>

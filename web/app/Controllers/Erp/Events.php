@@ -34,6 +34,14 @@ class Events extends BaseController
              ORDER BY e.fecha_inicio DESC"
         )->getResultArray();
 
+        $eventIds = array_map(static fn (array $event): int => (int) $event['id'], $events);
+        $ticketTypesByEvent = [];
+        if ($eventIds !== []) {
+            foreach ($db->table('tipos_entrada')->whereIn('evento_id', $eventIds)->orderBy('evento_id')->orderBy('id')->get()->getResultArray() as $ticketType) {
+                $ticketTypesByEvent[(int) $ticketType['evento_id']][] = $ticketType;
+            }
+        }
+
         $imagesByEvent = [];
         foreach ($db->table('evento_imagenes')->orderBy('evento_id')->orderBy('orden')->get()->getResultArray() as $image) {
             $image['url'] = asset_url($image['ruta']);
@@ -41,6 +49,7 @@ class Events extends BaseController
         }
         foreach ($events as &$event) {
             $event['imagenes'] = $imagesByEvent[(int) $event['id']] ?? [];
+            $event['tipos_entrada'] = $ticketTypesByEvent[(int) $event['id']] ?? [];
         }
         unset($event);
 
@@ -110,22 +119,38 @@ class Events extends BaseController
         $input = [
             'id'           => $id,
             'nombre'       => trim((string) $this->request->getPost('nombre')),
+            'categoria'    => (string) $this->request->getPost('categoria'),
             'descripcion'  => trim((string) $this->request->getPost('descripcion')),
             'lugar'        => trim((string) $this->request->getPost('lugar')),
+            'ciudad'       => (string) $this->request->getPost('ciudad'),
             'fecha_inicio' => (string) $this->request->getPost('fecha_inicio'),
             'fecha_fin'    => (string) $this->request->getPost('fecha_fin'),
             'estado'       => (string) $this->request->getPost('estado'),
             'capacidad'    => (string) $this->request->getPost('capacidad'),
+            'precio_general' => (string) $this->request->getPost('precio_general'),
+            'precio_vip'     => (string) $this->request->getPost('precio_vip'),
+            'precio_premium' => (string) $this->request->getPost('precio_premium'),
+            'edad_minima'   => (string) $this->request->getPost('edad_minima'),
+            'lineup'         => trim((string) $this->request->getPost('lineup')),
+            'preguntas_frecuentes' => trim((string) $this->request->getPost('preguntas_frecuentes')),
         ];
 
         $rules = [
             'nombre'       => 'required|max_length[150]',
+            'categoria'    => 'required|in_list[conciertos,festivales,teatro,deportes,comedia]',
             'descripcion'  => 'required|max_length[2000]',
             'lugar'        => 'required|max_length[200]',
+            'ciudad'       => 'required|max_length[100]',
             'fecha_inicio' => 'required',
             'fecha_fin'    => 'required',
             'estado'       => 'required|in_list[borrador,publicado]',
             'capacidad'    => 'required|integer|greater_than[0]',
+            'precio_general' => 'required|decimal|greater_than_equal[0]',
+            'precio_vip'     => 'permit_empty|decimal|greater_than_equal[0]',
+            'precio_premium' => 'permit_empty|decimal|greater_than_equal[0]',
+            'edad_minima'   => 'required|integer|greater_than_equal[0]|less_than_equal[100]',
+            'lineup'         => 'permit_empty|max_length[5000]',
+            'preguntas_frecuentes' => 'permit_empty|max_length[5000]',
         ];
 
         if (! $this->validateData($input, $rules)) {
@@ -160,11 +185,16 @@ class Events extends BaseController
 
         $eventData = [
             'nombre'       => $input['nombre'],
+            'categoria'    => $input['categoria'],
             'descripcion'  => $input['descripcion'],
             'lugar'        => $input['lugar'],
+            'ciudad'       => $input['ciudad'],
             'fecha_inicio' => $start->format('Y-m-d H:i:s'),
             'fecha_fin'    => $end->format('Y-m-d H:i:s'),
             'estado'       => $input['estado'],
+            'edad_minima'  => (int) $input['edad_minima'],
+            'lineup'       => $input['lineup'] ?: null,
+            'preguntas_frecuentes' => $input['preguntas_frecuentes'] ?: null,
         ];
 
         $newPaths = [];
@@ -178,17 +208,11 @@ class Events extends BaseController
                 if ($id <= 0) {
                     throw new RuntimeException('No se pudo crear el evento.');
                 }
-                $db->table('tipos_entrada')->insert([
-                    'evento_id' => $id,
-                    'nombre' => 'General',
-                    'precio' => 0,
-                    'aforo' => (int) $input['capacidad'],
-                    'created_at' => date('Y-m-d H:i:s'),
-                    'updated_at' => date('Y-m-d H:i:s'),
-                ]);
+                $this->syncTicketTypes($id, $input);
             } else {
                 $model->update($id, $eventData);
                 $this->updateCapacity($id, (int) $input['capacidad']);
+                $this->syncTicketTypes($id, $input);
             }
 
             if ($deleteIds !== []) {
@@ -268,6 +292,43 @@ class Events extends BaseController
         }
 
         return [];
+    }
+
+    private function syncTicketTypes(int $eventId, array $input): void
+    {
+        $db = db_connect();
+        $now = date('Y-m-d H:i:s');
+        $ticketTypes = [
+            'General' => ['price' => (float) $input['precio_general'], 'capacity' => (int) $input['capacidad']],
+            'VIP'     => ['price' => (float) $input['precio_vip'], 'capacity' => 0],
+            'Premium' => ['price' => (float) $input['precio_premium'], 'capacity' => 0],
+        ];
+
+        foreach ($ticketTypes as $name => $ticketType) {
+            $existing = $db->table('tipos_entrada')
+                ->where('evento_id', $eventId)
+                ->where('nombre', $name)
+                ->get()
+                ->getRowArray();
+
+            $data = [
+                'precio'     => $ticketType['price'],
+                'updated_at' => $now,
+            ];
+
+            if ($existing === null) {
+                $db->table('tipos_entrada')->insert([
+                    'evento_id'  => $eventId,
+                    'nombre'     => $name,
+                    'precio'     => $ticketType['price'],
+                    'aforo'      => $ticketType['capacity'],
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+            } else {
+                $db->table('tipos_entrada')->where('id', $existing['id'])->update($data);
+            }
+        }
     }
 
     private function updateCapacity(int $eventId, int $capacity): void

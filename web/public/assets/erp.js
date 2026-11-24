@@ -117,6 +117,9 @@
     const formatDate = (value) => new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value.replace(' ', 'T')));
     const toInputDate = (value) => value ? value.replace(' ', 'T').slice(0, 16) : '';
     const number = (value) => new Intl.NumberFormat('es-ES').format(Number(value || 0));
+    const ticketPrice = (event, name) => event?.[`precio_${name.toLowerCase()}`]
+        ?? event?.tipos_entrada?.find((ticketType) => ticketType.nombre.toLowerCase() === name.toLowerCase())?.precio
+        ?? '';
 
     const remainingExistingImages = () => currentImages.filter((image) => {
         const checkbox = existingImagesContainer?.querySelector(`[value="${image.id}"]`);
@@ -239,12 +242,20 @@
         eventForm.action = event ? `${createAction}/${event.id}` : createAction;
         formModal.querySelector('[data-form-title]').textContent = event ? 'Editar evento' : 'Nuevo evento';
         eventForm.querySelector('[name="nombre"]').value = event?.nombre || '';
+        eventForm.querySelector('[name="categoria"]').value = event?.categoria || 'conciertos';
         eventForm.querySelector('[name="descripcion"]').value = event?.descripcion || '';
         eventForm.querySelector('[name="lugar"]').value = event?.lugar || '';
+        eventForm.querySelector('[name="ciudad"]').value = event?.ciudad || 'Madrid';
         eventForm.querySelector('[name="fecha_inicio"]').value = toInputDate(event?.fecha_inicio);
         eventForm.querySelector('[name="fecha_fin"]').value = toInputDate(event?.fecha_fin);
         eventForm.querySelector('[name="capacidad"]').value = event?.capacidad || '';
         eventForm.querySelector('[name="estado"]').value = event?.estado || 'publicado';
+        eventForm.querySelector('[name="precio_general"]').value = ticketPrice(event, 'general');
+        eventForm.querySelector('[name="precio_vip"]').value = ticketPrice(event, 'vip');
+        eventForm.querySelector('[name="precio_premium"]').value = ticketPrice(event, 'premium');
+        eventForm.querySelector('[name="edad_minima"]').value = event?.edad_minima ?? 0;
+        eventForm.querySelector('[name="lineup"]').value = event?.lineup || '';
+        eventForm.querySelector('[name="preguntas_frecuentes"]').value = event?.preguntas_frecuentes || '';
         renderExistingImages(event?.imagenes || []);
         renderNewImages();
         formModal.showModal();
