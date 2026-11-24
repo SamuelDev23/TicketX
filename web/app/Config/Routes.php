@@ -48,20 +48,27 @@ $routes->post('perfil', 'Profile::update', ['as' => 'profile.update', 'filter' =
 //Ruta login
 $routes->post('api/v1/auth/login', 'Api\V1\Auth::login');
 
-//Ruta logout
-$routes->post('api/v1/auth/logout', 'Api\V1\Auth::logout');
 
-// Rutas para eventos
-$routes->get('api/v1/eventos', 'Api\V1\Eventos::index');
 
-// Ruta para consultar un evento por su ID
-$routes->get('api/v1/eventos/(:num)', 'Api\V1\Eventos::show/$1');
+$routes->group('api/v1/', static function($routes) {
 
-// Rutas para tipos de entrada
-$routes->get('api/v1/eventos/(:num)/tipos-entrada', 'Api\V1\TiposEntrada::index/$1');
-$routes->get('api/v1/tipos-entrada/(:num)', 'Api\V1\TiposEntrada::show/$1');
+    //Ruta logout
+    $routes->post('auth/logout', 'Api\V1\Auth::logout');
 
-// Consultar estadísticas de entradas de un evento
-$routes->get('api/v1/eventos/(:num)/entradas', 'Api\V1\Entradas::index/$1');
+    // Rutas para eventos
+    $routes->get('eventos', 'Api\V1\Eventos::index');
 
-$routes->post('api/v1/validacionentrada', 'Api\V1\ValidacionEntrada::validar');
+    // Ruta para consultar un evento por su ID
+    $routes->get('eventos/(:num)', 'Api\V1\Eventos::show/$1');
+
+    // Rutas para tipos de entrada
+    $routes->get('eventos/(:num)/tipos-entrada', 'Api\V1\TiposEntrada::index/$1');
+    $routes->get('tipos-entrada/(:num)', 'Api\V1\TiposEntrada::show/$1');
+
+    // Consultar estadísticas de entradas de un evento
+    $routes->get('eventos/(:num)/entradas', 'Api\V1\Entradas::index/$1');
+
+    $routes->post('validacionentrada', 'Api\V1\ValidacionEntrada::validar');
+
+});
+
