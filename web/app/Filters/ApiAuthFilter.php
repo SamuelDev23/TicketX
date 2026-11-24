@@ -18,7 +18,7 @@ class ApiAuthFilter implements FilterInterface
         //Recuperamos el encabezado Authorization
         $autorizacion = $request->getHeaderLine('Authorization');
 
-        if (!str_starts_with($autorizacion, 'Bearer ')) {
+        if (!str_starts_with($autorizacion, 'Bearer ') || trim(substr($autorizacion, 7)) === '') {
             $res=  new Response(null);
             $res->setContentType('application/json')->setStatusCode(401)->setJSON(['mensaje' => 'Inicio de sesión incorrecto',]);
             return $res;

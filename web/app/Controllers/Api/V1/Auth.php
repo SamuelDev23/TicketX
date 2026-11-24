@@ -118,7 +118,7 @@ class Auth extends BaseController
 
     // 4. Invalidamos el token
         $this->db->table('tokens_acceso')
-            ->where('token_hash', $tokenHash)
+            ->where('token_hash', $token)
             ->where('revoked_at', null)
             ->where('expires_at >', date('Y-m-d H:i:s'))
             ->update([
