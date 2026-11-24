@@ -115,10 +115,8 @@ class Auth extends BaseController
     // 3. Extraemos el token
         $token = substr($autorizacion, 7);
 
-    // 4. Calculamos su hash para buscarlo en la BD
-        $tokenHash = hash('sha256', $token);
 
-    // 5. Invalidamos el token
+    // 4. Invalidamos el token
         $this->db->table('tokens_acceso')
             ->where('token_hash', $tokenHash)
             ->where('revoked_at', null)
@@ -127,7 +125,7 @@ class Auth extends BaseController
                'revoked_at' => date('Y-m-d H:i:s')
             ]);
 
-    // 6. Respondemos a Android
+    // 5. Respondemos a Android
         return $this->response->setJSON([
              'correcto' => true,
             'mensaje' => 'Sesión cerrada correctamente'

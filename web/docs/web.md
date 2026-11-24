@@ -25,6 +25,37 @@ La web pública permite descubrir eventos, registrarse, iniciar sesión, consult
 | `GET/POST` | `/pago/cancelado` | Resultado cancelado del pago. |
 | `GET` | `/contacto` | Formulario de contacto. |
 
+## Rutas API
+
+Todas las rutas utilizan /api/v1
+
+| Método | Ruta | Función |
+| --- | --- | --- |
+| `GET` | /api/v1/health | Comprueba el estado del servicio |
+| `POST` | /api/v1/auth/login | Realiza el inicio de sesión |
+| `POST` | /api/v1/auth/logout | Solicita el cierre de sesión |
+| `GET` | /api/v1/eventos | Obtiene el listado de eventos |
+| `GET` | /api/v1/eventos/{id} | Consulta un evento por su identificador |
+| `GET` | /api/v1/tipos-entrada/{id}/tipos-entrada | Obtiene los tipos de entrada de un evento |
+| `GET` | /api/v1/tipos-entrada/{id} | Consulta un tipo de entrada por su identificador |
+| `GET` | /api/v1/eventos/{id}/entradas | Consulta las estadísticas de entradas de un evento |
+| `POST` | /api/v1/auth/validacionentrada | Endpoint destinado a la validación de entradas |
+
+El parámetro {id} representa el identificador numérico del recurso solicitado.
+
+## Autenticación
+
+El controlador Auth gestiona las operaciones de inicio y cierre de sesión.
+
+- Login: recibe las credenciales del usuario en formato JSON, comprueba sus datos y genera un token de acceso.
+- Logout: recibe el token de acceso mediante la cabecera Authorization y solicita revocar el acceso asociado.
+
+## Filtros 
+
+Los filtros de CodeIgniter se configuran en app/Config/Filters.php.
+
+Entre los alias registrados se encuentra apiAuth, asociado al filtro ApiAuthFilter, destinado a gestionar la autenticación de las peticiones a la API.
+
 ## Componentes
 
 - Vistas PHP en `app/Views`.
@@ -41,3 +72,12 @@ Los formularios que cambian datos deben usar CSRF. Las sesiones deben mantenerse
 
 La web pública no es la API. Android y el programa deben usar `/api/v1`, recibir JSON y manejar los códigos HTTP documentados. La web puede compartir la misma base de datos y backend, pero su HTML, sesiones y navegación no deben tratarse como un contrato para clientes externos.
 
+## Pruebas 
+
+Las peticiones a la API se comprueban mediante Postman, utilizando la dirección base del servidor local y el prefijo /api/v1.
+
+Las pruebas permiten comprobar los métodos HTTP, las rutas, los datos enviados y las respuestas JSON del servidor.
+
+Durante las pruebas también se comprueba el comportamiento ante recursos inexistentes, como eventos que no están registrados en la base de datos.
+
+Podemos encontrar el archivo json de las pruebas en Postman dentro de web/app/tests/Postman
