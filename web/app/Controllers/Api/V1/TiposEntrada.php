@@ -32,7 +32,7 @@ class TiposEntrada extends BaseController
 
         // Obtener sus tipos de entrada
         $tiposEntrada = $this->db->table('tipos_entrada')
-            ->select('id, evento_id, nombre, precio, aforo')
+            ->select('id, evento_id, nombre, precio')
             ->where('evento_id', $eventoId)
             ->get()
             ->getResultArray();
@@ -47,7 +47,7 @@ class TiposEntrada extends BaseController
     public function show($id): ResponseInterface
     {
         $tipoEntrada = $this->db->table('tipos_entrada')
-            ->select('id, evento_id, nombre, precio, aforo')
+            ->select('id, evento_id, nombre, precio')
             ->where('id', $id)
             ->get()
             ->getRowArray();

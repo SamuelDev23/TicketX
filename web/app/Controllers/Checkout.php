@@ -39,6 +39,9 @@ class Checkout extends BaseController
 
         $event = $this->findEvent($id);
         $selection = $this->selection($event, (array) $this->request->getPost());
+        if (! $this->hasCapacity($event, $selection)) {
+            return $this->response->setStatusCode(409)->setJSON(['error' => 'No hay suficientes entradas disponibles para esa seleccion.']);
+        }
         $paypal = new PayPalGateway(config(PayPal::class));
         if (! $paypal->isConfigured()) {
             return $this->response->setStatusCode(503)->setJSON(['error' => 'PayPal Sandbox no está configurado.']);
@@ -60,6 +63,10 @@ class Checkout extends BaseController
 
         $event = $this->findEvent($id);
         $orderId = trim((string) $this->request->getPost('order_id'));
+        $selection = $this->selection($event, (array) $this->request->getPost());
+        if (! $this->hasCapacity($event, $selection)) {
+            return $this->response->setStatusCode(409)->setJSON(['error' => 'El aforo disponible ha cambiado. Elige menos entradas.']);
+        }
         $paypal = new PayPalGateway(config(PayPal::class));
         if (! $paypal->isConfigured() || $orderId === '') {
             return $this->response->setStatusCode(400)->setJSON(['error' => 'Orden de PayPal inválida.']);
@@ -70,7 +77,9 @@ class Checkout extends BaseController
             if ($status !== 'COMPLETED') {
                 return $this->response->setStatusCode(402)->setJSON(['error' => 'PayPal no ha completado el pago.']);
             }
-            $selection = $this->selection($event, (array) $this->request->getPost());
+            if (! $this->recordPurchase($event, $selection, $orderId)) {
+                return $this->response->setStatusCode(409)->setJSON(['error' => 'No se pudieron reservar las entradas disponibles.']);
+            }
             $capture['Ds_Order'] = $orderId;
             $mailSent = (new PurchaseMailer())->send($event, $selection, $capture);
             log_message('info', 'PayPal: orden {order} capturada; correo de compra enviado: {sent}.', [
@@ -78,7 +87,7 @@ class Checkout extends BaseController
                 'sent' => $mailSent ? 'sí' : 'no',
             ]);
             session()->set('paypal_verified_' . $orderId, true);
-            $query = http_build_query(['event' => $id] + $selection['quantities'] + ['provider' => 'paypal', 'paypal_order' => $orderId]);
+            $query = http_build_query(['event' => $id] + $selection['quantities'] + ['provider' => 'paypal', 'paypal_order' => $orderId, 'paypal_token' => $this->paypalToken($id, $orderId)]);
             return $this->response->setJSON(['redirect' => url_to('checkout.success') . '?' . $query]);
         } catch (\Throwable $exception) {
             log_message('error', 'PayPal capture order: {message}', ['message' => $exception->getMessage()]);
@@ -94,6 +103,9 @@ class Checkout extends BaseController
 
         $event = $this->findEvent($id);
         $selection = $this->selection($event, (array) $this->request->getPost());
+        if (! $this->hasCapacity($event, $selection)) {
+            return redirect()->to(url_to('events.show', $id))->with('payment_error', 'El evento ya no tiene suficientes entradas disponibles.');
+        }
         $query = http_build_query($selection['quantities']);
         $checkoutUrl = url_to('checkout.show', $id) . '?' . $query;
         $redsys = new RedsysGateway(config(Redsys::class));
@@ -107,7 +119,7 @@ class Checkout extends BaseController
             $event['title'] . ' · ' . $selection['count'] . ' entradas',
             url_to('checkout.success') . '?' . http_build_query(['event' => $id] + $selection['quantities']),
             url_to('checkout.failure') . '?' . http_build_query(['event' => $id] + $selection['quantities']),
-            url_to('checkout.notify') . '?' . http_build_query(['event' => $id] + $selection['quantities']),
+            url_to('checkout.notify') . '?' . http_build_query(['event' => $id, 'user_id' => (int) session()->get('user_id')] + $selection['quantities']),
         );
 
         return view('checkout/redirect', $redirect);
@@ -125,19 +137,26 @@ class Checkout extends BaseController
 
         $responseCode = $verified['Ds_Response'] ?? $verified['DS_RESPONSE'] ?? null;
         $paypalOrder = trim((string) $this->request->getGet('paypal_order'));
-        $paypalVerified = $this->request->getGet('provider') === 'paypal'
+        $paypalToken = trim((string) $this->request->getGet('paypal_token'));
+        $paypalTokenVerified = $this->request->getGet('provider') === 'paypal'
+            && $paypalOrder !== ''
+            && hash_equals($this->paypalToken($eventId, $paypalOrder), $paypalToken);
+        $paypalSessionVerified = $this->request->getGet('provider') === 'paypal'
             && $paypalOrder !== ''
             && session()->get('paypal_verified_' . $paypalOrder) === true;
+        $paypalVerified = $paypalTokenVerified || $paypalSessionVerified;
         if ($paypalVerified) {
             session()->remove('paypal_verified_' . $paypalOrder);
         }
         $successful = $paypalVerified || ($verified !== null && is_numeric($responseCode) && (int) $responseCode >= 0 && (int) $responseCode <= 99);
 
-        if ($successful && $event !== null && $selection !== null && session()->get('user_logged_in')) {
+        if ($successful && $event !== null && $selection !== null && session()->get('user_logged_in') && $paypalOrder === '') {
             $paymentReference = $paypalOrder !== ''
                 ? $paypalOrder
                 : (string) ($verified['Ds_Order'] ?? $verified['DS_ORDER'] ?? 'redsys');
-            $this->recordPurchase($event, $selection, $paymentReference);
+            if (! $this->recordPurchase($event, $selection, $paymentReference)) {
+                $successful = false;
+            }
         }
 
         return view('checkout/result', [
@@ -183,7 +202,10 @@ class Checkout extends BaseController
             $event = $eventId !== '' ? $this->findEventOrNull($eventId) : null;
             if ($event !== null) {
                 $selection = $this->selection($event, (array) $this->request->getGet());
-                (new PurchaseMailer())->send($event, $selection, $verified);
+                $userId = (int) $this->request->getGet('user_id');
+                if ($this->recordPurchase($event, $selection, (string) ($verified['Ds_Order'] ?? $verified['DS_ORDER'] ?? 'redsys'), $userId)) {
+                    (new PurchaseMailer())->send($event, $selection, $verified);
+                }
             }
         }
 
@@ -243,12 +265,32 @@ class Checkout extends BaseController
         return (new EventCatalog())->find($id);
     }
 
-    /** @param array<string, mixed> $selection */
-    private function recordPurchase(array $event, array $selection, string $paymentReference): void
+    private function paypalToken(string $eventId, string $orderId): string
     {
-        $userId = (int) session()->get('user_id');
+        $key = (string) (config('Encryption')->key ?: 'eventik-paypal-confirmation');
+        return hash_hmac('sha256', $eventId . '|' . $orderId, $key);
+    }
+
+    /** @param array<string, mixed> $selection */
+    private function hasCapacity(array $event, array $selection): bool
+    {
+        $db = db_connect();
+        $capacity = (int) ($db->table('eventos')->select('aforo')->where('id', (int) $event['id'])->get()->getRowArray()['aforo'] ?? 0);
+        $sold = (int) $db->table('entradas')
+            ->join('tipos_entrada', 'tipos_entrada.id = entradas.tipo_entrada_id')
+            ->where('tipos_entrada.evento_id', (int) $event['id'])
+            ->countAllResults();
+        $requested = (int) ($selection['count'] ?? 0);
+
+        return $requested > 0 && $sold + $requested <= $capacity;
+    }
+
+    /** @param array<string, mixed> $selection */
+    private function recordPurchase(array $event, array $selection, string $paymentReference, ?int $purchaseUserId = null): bool
+    {
+        $userId = $purchaseUserId ?: (int) session()->get('user_id');
         if ($userId < 1) {
-            return;
+            return false;
         }
 
         $db = db_connect();
@@ -261,7 +303,20 @@ class Checkout extends BaseController
             $typeIds[strtolower((string) $type['nombre'])] = (int) $type['id'];
         }
 
-        $labels = ['general' => 'entrada general', 'vip' => 'entrada vip', 'premium' => 'entrada premium'];
+        $labels = ['general' => 'general', 'vip' => 'vip', 'premium' => 'premium'];
+        $expected = 0;
+        $existing = 0;
+        foreach ($selection['quantities'] as $key => $quantity) {
+            $typeId = $typeIds[$labels[$key]] ?? null;
+            for ($index = 0; $typeId !== null && $index < (int) $quantity; $index++) {
+                $expected++;
+                $qrCode = hash('sha256', $paymentReference . ':' . $userId . ':' . $event['id'] . ':' . $key . ':' . $index);
+                $existing += $db->table('entradas')->where('codigo_qr', $qrCode)->countAllResults();
+            }
+        }
+        if ($expected > 0 && $existing === $expected) return true;
+        if (! $this->hasCapacity($event, $selection)) return false;
+
         $db->transStart();
         foreach ($selection['quantities'] as $key => $quantity) {
             $typeId = $typeIds[$labels[$key]] ?? null;
@@ -285,6 +340,7 @@ class Checkout extends BaseController
             }
         }
         $db->transComplete();
+        return $db->transStatus();
     }
 
     private function categories(): array

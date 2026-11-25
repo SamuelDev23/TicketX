@@ -18,7 +18,7 @@
 
 </head>
 
-<body>
+<body class="<?= session()->get('user_logged_in') ? 'is-authenticated' : 'is-guest' ?>">
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
     <?= $this->include('components/site_header') ?>
     <main id="contenido"><?= $this->renderSection('content') ?></main>

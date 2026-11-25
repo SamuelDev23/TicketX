@@ -24,6 +24,7 @@ class EventoSeeder extends Seeder
             'ciudad'              => 'Madrid',
             'fecha_inicio'        => '2027-07-12 20:00:00',
             'fecha_fin'           => '2027-07-14 23:00:00',
+            'aforo'              => 500,
             'edad_minima'         => 16,
             'estado'              => 'publicado',
             'created_at'          => $now,
@@ -32,15 +33,14 @@ class EventoSeeder extends Seeder
 
         $eventId = (int) $this->db->insertID();
         foreach ([
-            ['General', 45, 500],
-            ['VIP', 95, 0],
-            ['Premium', 150, 0],
-        ] as [$name, $price, $capacity]) {
+            ['General', 45],
+            ['VIP', 95],
+            ['Premium', 150],
+        ] as [$name, $price]) {
             $this->db->table('tipos_entrada')->insert([
                 'evento_id'  => $eventId,
                 'nombre'     => $name,
                 'precio'     => $price,
-                'aforo'      => $capacity,
                 'created_at' => $now,
                 'updated_at' => $now,
             ]);

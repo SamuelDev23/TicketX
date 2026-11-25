@@ -12,7 +12,7 @@
             <div class="event-cover">
                 <img id="event-main-image" src="<?= esc($event['image_url'], 'attr') ?>" alt="Escenario de <?= esc($event['title'], 'attr') ?>" width="1000" height="580">
                 <div class="event-cover-shade"></div>
-                <div class="event-cover-actions"><button type="button" aria-label="Compartir evento"><span class="material-symbols-rounded">share</span></button><button type="button" id="favorite-event" aria-label="Guardar como favorito" aria-pressed="false"><span class="material-symbols-rounded">favorite</span></button></div>
+                <div class="event-cover-actions"><button type="button" data-share-event aria-label="Compartir evento"><span class="material-symbols-rounded">share</span></button></div>
                 <div class="event-cover-copy">
                     <span class="event-category"><?= esc($event['label']) ?></span>
                     <h1 id="event-title"><?= esc($event['title']) ?></h1>
@@ -25,6 +25,7 @@
         </section>
 
         <aside class="ticket-panel" aria-labelledby="ticket-title">
+            <?php if ($paymentError = session()->getFlashdata('payment_error')): ?><p class="purchase-message is-error" role="alert"><?= esc($paymentError) ?></p><?php endif ?>
             <div class="ticket-panel-heading"><h2 id="ticket-title">Compra tus entradas</h2><span>desde <strong><?= esc((string) $event['price']) ?> €</strong></span></div>
             <div class="ticket-types">
                 <?php foreach ([

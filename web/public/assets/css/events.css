@@ -126,3 +126,4 @@
 .price-range-label{margin-bottom:8px;font-size:.8rem}
 .price-filter input[type=range]{height:6px;margin:5px 0 7px;cursor:pointer}
 .archive-filters .button{margin-top:12px}
+.is-authenticated .archive-join{display:none}

@@ -44,6 +44,10 @@ $routes->get('contacto', 'Contact::index', ['as' => 'contact']);
 
 $routes->get('perfil', 'Profile::index', ['as' => 'profile']);
 $routes->get('perfil/entradas', 'Profile::tickets', ['as' => 'profile.tickets']);
+$routes->get('entrada/compartir/(:segment)', 'Profile::sharedTicket/$1', ['as' => 'profile.shared-ticket']);
+$routes->get('perfil/configuracion', 'Profile::settings', ['as' => 'profile.settings']);
+$routes->post('perfil/configuracion/contrasena', 'Profile::updatePassword', ['as' => 'profile.password', 'filter' => 'csrf']);
+$routes->post('perfil/configuracion/eliminar', 'Profile::deleteAccount', ['as' => 'profile.delete', 'filter' => 'csrf']);
 $routes->post('perfil', 'Profile::update', ['as' => 'profile.update', 'filter' => 'csrf']);
 //Ruta login
 $routes->post('api/v1/auth/login', 'Api\V1\Auth::login');

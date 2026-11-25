@@ -26,7 +26,7 @@ class Events extends BaseController
         $db = db_connect();
         $events = $db->query(
             "SELECT e.*,
-                COALESCE((SELECT SUM(te.aforo) FROM tipos_entrada te WHERE te.evento_id = e.id), 0) AS capacidad,
+                e.aforo AS capacidad,
                 COALESCE((SELECT COUNT(*) FROM entradas en JOIN tipos_entrada te2 ON te2.id = en.tipo_entrada_id WHERE te2.evento_id = e.id), 0) AS vendidos,
                 COALESCE((SELECT COUNT(DISTINCT en2.usuario_id) FROM entradas en2 JOIN tipos_entrada te3 ON te3.id = en2.tipo_entrada_id WHERE te3.evento_id = e.id), 0) AS asistentes,
                 COALESCE((SELECT COUNT(DISTINCT en3.validada_por) FROM entradas en3 JOIN tipos_entrada te4 ON te4.id = en3.tipo_entrada_id WHERE te4.evento_id = e.id AND en3.validada_por IS NOT NULL), 0) AS empleados
@@ -125,6 +125,7 @@ class Events extends BaseController
             'ciudad'       => (string) $this->request->getPost('ciudad'),
             'fecha_inicio' => (string) $this->request->getPost('fecha_inicio'),
             'fecha_fin'    => (string) $this->request->getPost('fecha_fin'),
+            'aforo'        => (string) $this->request->getPost('capacidad'),
             'estado'       => (string) $this->request->getPost('estado'),
             'capacidad'    => (string) $this->request->getPost('capacidad'),
             'precio_general' => (string) $this->request->getPost('precio_general'),
@@ -145,10 +146,10 @@ class Events extends BaseController
             'fecha_fin'    => 'required',
             'estado'       => 'required|in_list[borrador,publicado]',
             'capacidad'    => 'required|integer|greater_than[0]',
-            'precio_general' => 'required|decimal|greater_than_equal[0]',
-            'precio_vip'     => 'permit_empty|decimal|greater_than_equal[0]',
-            'precio_premium' => 'permit_empty|decimal|greater_than_equal[0]',
-            'edad_minima'   => 'required|integer|greater_than_equal[0]|less_than_equal[100]',
+            'precio_general' => 'required|decimal|greater_than_equal_to[0]',
+            'precio_vip'     => 'permit_empty|decimal|greater_than_equal_to[0]',
+            'precio_premium' => 'permit_empty|decimal|greater_than_equal_to[0]',
+            'edad_minima'   => 'required|integer|greater_than_equal_to[0]|less_than_equal_to[100]',
             'lineup'         => 'permit_empty|max_length[5000]',
             'preguntas_frecuentes' => 'permit_empty|max_length[5000]',
         ];
@@ -191,6 +192,7 @@ class Events extends BaseController
             'ciudad'       => $input['ciudad'],
             'fecha_inicio' => $start->format('Y-m-d H:i:s'),
             'fecha_fin'    => $end->format('Y-m-d H:i:s'),
+            'aforo'        => (int) $input['capacidad'],
             'estado'       => $input['estado'],
             'edad_minima'  => (int) $input['edad_minima'],
             'lineup'       => $input['lineup'] ?: null,
@@ -211,7 +213,6 @@ class Events extends BaseController
                 $this->syncTicketTypes($id, $input);
             } else {
                 $model->update($id, $eventData);
-                $this->updateCapacity($id, (int) $input['capacidad']);
                 $this->syncTicketTypes($id, $input);
             }
 
@@ -299,9 +300,9 @@ class Events extends BaseController
         $db = db_connect();
         $now = date('Y-m-d H:i:s');
         $ticketTypes = [
-            'General' => ['price' => (float) $input['precio_general'], 'capacity' => (int) $input['capacidad']],
-            'VIP'     => ['price' => (float) $input['precio_vip'], 'capacity' => 0],
-            'Premium' => ['price' => (float) $input['precio_premium'], 'capacity' => 0],
+            'General' => ['price' => (float) $input['precio_general']],
+            'VIP'     => ['price' => (float) $input['precio_vip']],
+            'Premium' => ['price' => (float) $input['precio_premium']],
         ];
 
         foreach ($ticketTypes as $name => $ticketType) {
@@ -321,7 +322,6 @@ class Events extends BaseController
                     'evento_id'  => $eventId,
                     'nombre'     => $name,
                     'precio'     => $ticketType['price'],
-                    'aforo'      => $ticketType['capacity'],
                     'created_at' => $now,
                     'updated_at' => $now,
                 ]);
@@ -329,30 +329,6 @@ class Events extends BaseController
                 $db->table('tipos_entrada')->where('id', $existing['id'])->update($data);
             }
         }
-    }
-
-    private function updateCapacity(int $eventId, int $capacity): void
-    {
-        $db = db_connect();
-        $types = $db->table('tipos_entrada')->where('evento_id', $eventId)->orderBy('id')->get()->getResultArray();
-        if ($types === []) {
-            $db->table('tipos_entrada')->insert([
-                'evento_id' => $eventId,
-                'nombre' => 'General',
-                'precio' => 0,
-                'aforo' => $capacity,
-                'created_at' => date('Y-m-d H:i:s'),
-                'updated_at' => date('Y-m-d H:i:s'),
-            ]);
-
-            return;
-        }
-
-        $otherCapacity = array_sum(array_map(static fn (array $type): int => (int) $type['aforo'], array_slice($types, 1)));
-        $db->table('tipos_entrada')->where('id', $types[0]['id'])->update([
-            'aforo' => max(1, $capacity - $otherCapacity),
-            'updated_at' => date('Y-m-d H:i:s'),
-        ]);
     }
 
     private function invalidInput(array $input, array $errors): RedirectResponse

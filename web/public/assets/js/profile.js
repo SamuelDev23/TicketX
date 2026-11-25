@@ -5,8 +5,6 @@
     if (!form) return;
 
     document.querySelectorAll('[data-profile-notice]').forEach((button) => {
-        button.addEventListener('click', () => {
-            status.textContent = button.dataset.profileNotice;
-        });
+        button.addEventListener('click', () => { window.location.assign('/perfil/configuracion'); });
     });
 })();

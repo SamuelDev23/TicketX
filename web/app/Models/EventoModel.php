@@ -22,6 +22,7 @@ class EventoModel extends Model
         'ciudad',
         'fecha_inicio',
         'fecha_fin',
+        'aforo',
         'estado',
         'edad_minima',
     ];

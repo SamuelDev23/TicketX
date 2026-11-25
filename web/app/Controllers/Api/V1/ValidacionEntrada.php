@@ -55,9 +55,9 @@ class ValidacionEntrada extends BaseController
             ->get()
             ->getRowArray();
 
-        $aforoTotal = $this->db->table('tipos_entrada')
-            ->selectSum('aforo', 'aforo_total')
-            ->where('evento_id', $idEvento)
+        $aforoTotal = $this->db->table('eventos')
+            ->select('aforo AS aforo_total')
+            ->where('id', $idEvento)
             ->get()
             ->getRowArray();
         $aforoTotal = (int) ($aforoTotal['aforo_total'] ?? 0);

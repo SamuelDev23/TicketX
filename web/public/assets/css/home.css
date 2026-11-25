@@ -53,3 +53,4 @@ dialog{padding:0;border:0;border-radius:20px;color:var(--ink);background:#fff;bo
 /* Escala compacta de navegación y controles. */
 .header-inner{height:64px;gap:26px}.brand{gap:8px;font-size:1.4rem}.main-nav{gap:26px}.nav-link{padding-block:22px 19px;font-size:.84rem}.nav-link.active:after{bottom:11px}.button{gap:7px;min-height:38px;padding-inline:18px;border-radius:9px;font-size:.82rem}.brand-icon.material-symbols-rounded{width:36px;height:36px;font-size:36px}
 @media(max-width:820px){.header-inner{height:62px}.main-nav{top:62px}}
+.is-authenticated .join-banner{display:none}

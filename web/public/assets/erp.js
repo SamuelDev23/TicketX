@@ -113,6 +113,7 @@
     const imageCounter = eventForm?.querySelector('[data-event-image-counter]');
     let selectedEventId = null;
     let currentImages = [];
+    let selectedNewImages = [];
 
     const formatDate = (value) => new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value.replace(' ', 'T')));
     const toInputDate = (value) => value ? value.replace(' ', 'T').slice(0, 16) : '';
@@ -128,7 +129,7 @@
 
     const updateImageCounter = () => {
         if (!imageCounter) return;
-        const total = remainingExistingImages() + (imageInput?.files?.length || 0);
+        const total = remainingExistingImages() + selectedNewImages.length;
         imageCounter.textContent = `${total} de 5 imágenes`;
         imageCounter.classList.toggle('is-full', total === 5);
     };
@@ -136,7 +137,7 @@
     const renderNewImages = () => {
         if (!newImagesContainer) return;
         newImagesContainer.replaceChildren();
-        [...(imageInput?.files || [])].forEach((file) => {
+        selectedNewImages.forEach((file, fileIndex) => {
             const preview = document.createElement('span');
             preview.className = 'event-image-preview is-new';
             const image = document.createElement('img');
@@ -146,7 +147,18 @@
             image.onload = () => URL.revokeObjectURL(objectUrl);
             const label = document.createElement('small');
             label.textContent = 'Nueva';
-            preview.append(image, label);
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'event-image-remove';
+            remove.title = 'Eliminar imagen';
+            remove.setAttribute('aria-label', `Eliminar ${file.name}`);
+            remove.textContent = '×';
+            remove.addEventListener('click', () => {
+                selectedNewImages.splice(fileIndex, 1);
+                syncSelectedFiles();
+                renderNewImages();
+            });
+            preview.append(image, label, remove);
             newImagesContainer.append(preview);
         });
         updateImageCounter();
@@ -169,7 +181,7 @@
             const text = document.createElement('span');
             text.textContent = 'Eliminar';
             checkbox.addEventListener('change', () => {
-                if (!checkbox.checked && remainingExistingImages() + (imageInput?.files?.length || 0) > 5) {
+                if (!checkbox.checked && remainingExistingImages() + selectedNewImages.length > 5) {
                     checkbox.checked = true;
                     window.alert('Para conservar esta imagen debes quitar alguna de las nuevas. El máximo es 5.');
                 }
@@ -182,12 +194,27 @@
         updateImageCounter();
     };
 
+    const syncSelectedFiles = () => {
+        if (!imageInput) return;
+        const transfer = new DataTransfer();
+        selectedNewImages.forEach((file) => transfer.items.add(file));
+        imageInput.files = transfer.files;
+    };
+
     imageInput?.addEventListener('change', () => {
-        const available = 5 - remainingExistingImages();
-        if (imageInput.files.length > available) {
-            window.alert(`Solo puedes añadir ${available} imagen${available === 1 ? '' : 'es'} más. El máximo es 5.`);
-            imageInput.value = '';
-        }
+        const available = Math.max(0, 5 - remainingExistingImages());
+        const incoming = [...imageInput.files];
+        const knownFiles = new Set(selectedNewImages.map((file) => `${file.name}:${file.size}:${file.lastModified}`));
+        const newFiles = incoming.filter((file) => {
+            const key = `${file.name}:${file.size}:${file.lastModified}`;
+            if (knownFiles.has(key)) return false;
+            knownFiles.add(key);
+            return true;
+        });
+        const combined = [...selectedNewImages, ...newFiles];
+        if (combined.length > available) window.alert(`Solo puedes añadir ${available} imagen(es) más. El máximo es 5.`);
+        selectedNewImages = combined.slice(0, available);
+        syncSelectedFiles();
         renderNewImages();
     });
 
@@ -238,6 +265,7 @@
 
     const fillForm = (event = null) => {
         eventForm.reset();
+        selectedNewImages = [];
         selectedEventId = event ? String(event.id) : null;
         eventForm.action = event ? `${createAction}/${event.id}` : createAction;
         formModal.querySelector('[data-form-title]').textContent = event ? 'Editar evento' : 'Nuevo evento';

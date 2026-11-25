@@ -10,6 +10,7 @@ final class EventCatalog
         $db = db_connect();
         $rows = $db->table('eventos')
             ->where('estado', 'publicado')
+            ->where('eventos.aforo > (SELECT COUNT(*) FROM entradas en JOIN tipos_entrada te2 ON te2.id = en.tipo_entrada_id WHERE te2.evento_id = eventos.id)', null, false)
             ->orderBy('fecha_inicio', 'ASC')
             ->get()
             ->getResultArray();

@@ -18,7 +18,7 @@ class Dashboard extends BaseController
 
         $upcoming = $db->query(
             "SELECT e.*,
-                COALESCE((SELECT SUM(te.aforo) FROM tipos_entrada te WHERE te.evento_id = e.id), 0) AS capacidad,
+                e.aforo AS capacidad,
                 COALESCE((SELECT COUNT(*) FROM entradas en JOIN tipos_entrada te2 ON te2.id = en.tipo_entrada_id WHERE te2.evento_id = e.id), 0) AS vendidos
              FROM eventos e
              WHERE e.fecha_fin >= NOW()
