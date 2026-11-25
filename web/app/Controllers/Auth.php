@@ -289,8 +289,8 @@ class Auth extends BaseController
     private function startSession(array $user): void
     {
         $role = strtolower((string) $user['rol']);
-        $isAdmin = $role === 'coordinador';
-        $canAccessErp = in_array($role, ['coordinador', 'empleado', 'acceso'], true);
+        $isAdmin = $role === 'administrador';
+        $canAccessErp = in_array($role, ['administrador', 'empleado'], true);
         $fullName = trim($user['nombre'] . ' ' . $user['apellidos']);
         $session = session();
         $session->regenerate(true);

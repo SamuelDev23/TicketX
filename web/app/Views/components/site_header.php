@@ -1,7 +1,7 @@
 <?php
     $sessionRole = strtolower((string) session()->get('user_role'));
     $canAccessErp = (bool) session()->get('erp_can_access')
-        || in_array($sessionRole, ['coordinador', 'empleado', 'acceso'], true);
+        || in_array($sessionRole, ['administrador', 'empleado'], true);
 ?>
 <header class="site-header">
     <div class="container header-inner">

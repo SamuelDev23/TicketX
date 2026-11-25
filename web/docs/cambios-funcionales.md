@@ -29,3 +29,17 @@ El correo de confirmación incluye el resumen del pedido, la imagen del evento y
 ## Perfil y experiencia de usuario
 
 El perfil permite consultar entradas, cambiar la contraseña y eliminar la cuenta mediante una modal de confirmación. Los banners de registro desaparecen para usuarios autenticados. Las transiciones y los estados hover se aplican en las vistas principales para suavizar la navegación.
+
+## empleado que valida una entrada
+
+El endpoint de validación exige un Bearer Token válido. El sistema comprueba que el token exista, no esté caducado ni revocado y que el usuario tenga el rol `empleado` o `administrador`.
+
+Cuando una entrada se valida correctamente, se guarda el identificador del empleado en `entradas.validada_por`. La respuesta también informa del empleado que realizó la validación. Actualmente la autorización se basa en el rol y el token; todavía no se limita la validación a empleados asignados específicamente a un evento.
+
+## librería común de pagos
+
+La lógica de Redsys y PayPal se ha centralizado en `app/Libraries/PaymentService.php`. Esta librería permite comprobar la configuración de cada pasarela, crear y capturar órdenes PayPal, crear redirecciones Redsys, verificar firmas y determinar si un pago fue aprobado.
+
+Los controladores web mantienen sus rutas y respuestas actuales, pero delegan el procesamiento de pagos en `PaymentService`. No se han creado endpoints nuevos para Android. Los controladores API que desarrolle el equipo Android podrán utilizar esta misma librería y compartir la lógica de validación, captura y estados de pago con la web.
+
+La persistencia de las entradas y la protección contra compras duplicadas se mantienen en el flujo existente. La separación permite que la web y Android utilicen el mismo comportamiento sin duplicar la integración con Redsys o PayPal.

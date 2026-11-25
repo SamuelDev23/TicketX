@@ -52,7 +52,7 @@ class Auth extends BaseController
         if (
             !$usuario ||
             !password_verify($password, $usuario['password']) ||
-            $usuario['rol'] !== 'empleado'
+            ! in_array($usuario['rol'], ['empleado', 'administrador'], true)
         ) {
             return $this->response
                 ->setStatusCode(401)

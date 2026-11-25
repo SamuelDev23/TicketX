@@ -2,9 +2,8 @@
 
 namespace App\Controllers;
 
-use App\Libraries\RedsysGateway;
+use App\Libraries\PaymentService;
 use App\Libraries\PurchaseMailer;
-use App\Libraries\PayPalGateway;
 use App\Libraries\EventCatalog;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use Config\Redsys;
@@ -16,16 +15,15 @@ class Checkout extends BaseController
     {
         $event = $this->findEvent($id);
         $selection = $this->selection($event, (array) $this->request->getGet());
-        $redsys = new RedsysGateway(config(Redsys::class));
-        $paypal = new PayPalGateway(config(PayPal::class));
+        $payments = new PaymentService();
 
         return view('checkout/index', [
             'event' => $event,
             'events' => (new EventCatalog())->all(),
             'categories' => $this->categories(),
             'selection' => $selection,
-            'redsysReady' => $redsys->isConfigured(),
-            'paypalReady' => $paypal->isConfigured(),
+            'redsysReady' => $payments->isRedsysConfigured(),
+            'paypalReady' => $payments->isPayPalConfigured(),
             'paypalClientId' => config(PayPal::class)->clientId,
             'paymentError' => session()->getFlashdata('payment_error'),
         ]);
@@ -42,12 +40,12 @@ class Checkout extends BaseController
         if (! $this->hasCapacity($event, $selection)) {
             return $this->response->setStatusCode(409)->setJSON(['error' => 'No hay suficientes entradas disponibles para esa seleccion.']);
         }
-        $paypal = new PayPalGateway(config(PayPal::class));
-        if (! $paypal->isConfigured()) {
+        $payments = new PaymentService();
+        if (! $payments->isPayPalConfigured()) {
             return $this->response->setStatusCode(503)->setJSON(['error' => 'PayPal Sandbox no está configurado.']);
         }
         try {
-            $order = $paypal->createOrder($selection['totalCents'], $event['title'], $id);
+            $order = $payments->createPayPalOrder($selection['totalCents'], $event['title'], $id);
             return $this->response->setJSON(['id' => $order['id'] ?? null]);
         } catch (\Throwable $exception) {
             log_message('error', 'PayPal create order: {message}', ['message' => $exception->getMessage()]);
@@ -67,14 +65,13 @@ class Checkout extends BaseController
         if (! $this->hasCapacity($event, $selection)) {
             return $this->response->setStatusCode(409)->setJSON(['error' => 'El aforo disponible ha cambiado. Elige menos entradas.']);
         }
-        $paypal = new PayPalGateway(config(PayPal::class));
-        if (! $paypal->isConfigured() || $orderId === '') {
+        $payments = new PaymentService();
+        if (! $payments->isPayPalConfigured() || $orderId === '') {
             return $this->response->setStatusCode(400)->setJSON(['error' => 'Orden de PayPal inválida.']);
         }
         try {
-            $capture = $paypal->captureOrder($orderId);
-            $status = strtoupper((string) ($capture['status'] ?? ''));
-            if ($status !== 'COMPLETED') {
+            $capture = $payments->capturePayPalOrder($orderId);
+            if (! $payments->isPayPalCaptureCompleted($capture)) {
                 return $this->response->setStatusCode(402)->setJSON(['error' => 'PayPal no ha completado el pago.']);
             }
             if (! $this->recordPurchase($event, $selection, $orderId)) {
@@ -108,13 +105,13 @@ class Checkout extends BaseController
         }
         $query = http_build_query($selection['quantities']);
         $checkoutUrl = url_to('checkout.show', $id) . '?' . $query;
-        $redsys = new RedsysGateway(config(Redsys::class));
+        $payments = new PaymentService();
 
-        if (! $redsys->isConfigured()) {
+        if (! $payments->isRedsysConfigured()) {
             return redirect()->to($checkoutUrl)->with('payment_error', 'La pasarela está preparada, pero faltan las credenciales de Redsys para continuar.');
         }
 
-        $redirect = $redsys->createRedirect(
+        $redirect = $payments->createRedsysRedirect(
             $selection['totalCents'],
             $event['title'] . ' · ' . $selection['count'] . ' entradas',
             url_to('checkout.success') . '?' . http_build_query(['event' => $id] + $selection['quantities']),
@@ -127,10 +124,10 @@ class Checkout extends BaseController
 
     public function success(): string
     {
-        $redsys = new RedsysGateway(config(Redsys::class));
+        $payments = new PaymentService();
         $parameters = $this->request->getPost('Ds_MerchantParameters') ?? $this->request->getGet('Ds_MerchantParameters');
         $signature = $this->request->getPost('Ds_Signature') ?? $this->request->getGet('Ds_Signature');
-        $verified = $redsys->verifyResponse(is_string($parameters) ? $parameters : null, is_string($signature) ? $signature : null);
+        $verified = $payments->verifyRedsysResponse(is_string($parameters) ? $parameters : null, is_string($signature) ? $signature : null);
         $eventId = (string) ($this->request->getGet('event') ?? '');
         $event = $eventId !== '' ? $this->findEventOrNull($eventId) : null;
         $selection = $event !== null ? $this->selection($event, (array) $this->request->getGet()) : null;
@@ -148,7 +145,7 @@ class Checkout extends BaseController
         if ($paypalVerified) {
             session()->remove('paypal_verified_' . $paypalOrder);
         }
-        $successful = $paypalVerified || ($verified !== null && is_numeric($responseCode) && (int) $responseCode >= 0 && (int) $responseCode <= 99);
+        $successful = $paypalVerified || $payments->isRedsysPaymentApproved($verified);
 
         if ($successful && $event !== null && $selection !== null && session()->get('user_logged_in') && $paypalOrder === '') {
             $paymentReference = $paypalOrder !== ''
@@ -183,10 +180,10 @@ class Checkout extends BaseController
 
     public function notify()
     {
-        $redsys = new RedsysGateway(config(Redsys::class));
+        $payments = new PaymentService();
         $parameters = $this->request->getPost('Ds_MerchantParameters');
         $signature = $this->request->getPost('Ds_Signature');
-        $verified = $redsys->verifyResponse(is_string($parameters) ? $parameters : null, is_string($signature) ? $signature : null);
+        $verified = $payments->verifyRedsysResponse(is_string($parameters) ? $parameters : null, is_string($signature) ? $signature : null);
 
         if ($verified === null) {
             log_message('warning', 'Redsys: notificación rechazada por firma inválida.');
@@ -195,7 +192,7 @@ class Checkout extends BaseController
         }
 
         $responseCode = $verified['Ds_Response'] ?? $verified['DS_RESPONSE'] ?? null;
-        $successful = is_numeric($responseCode) && (int) $responseCode >= 0 && (int) $responseCode <= 99;
+        $successful = $payments->isRedsysPaymentApproved($verified);
 
         if ($successful) {
             $eventId = (string) ($this->request->getGet('event') ?? '');

@@ -25,11 +25,12 @@ class ApiAuthFilter implements FilterInterface
         }
 
     // Extraemos el token
-        $token = substr($autorizacion, 7);
+        $token = trim(substr($autorizacion, 7));
+        $tokenHash = hash('sha256', $token);
 
     // Buscamos un token que no haya caducado ni sido revocado
         $tokenEncontrado = $db->table('tokens_acceso')
-            ->where('token_hash', $token)
+            ->where('token_hash', $tokenHash)
             ->where('expires_at >', date('Y-m-d H:i:s'))
             ->where('revoked_at', null)
             ->get()

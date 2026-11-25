@@ -9,7 +9,7 @@ use CodeIgniter\HTTP\RedirectResponse;
 
 class Employees extends BaseController
 {
-    private const EMPLOYEE_ROLES = ['empleado', 'acceso', 'coordinador'];
+    private const EMPLOYEE_ROLES = ['empleado', 'administrador'];
 
     public function index(): string
     {
@@ -93,7 +93,7 @@ class Employees extends BaseController
             'correo'                => 'required|valid_email|max_length[150]',
             'telefono'              => 'permit_empty|max_length[30]',
             'dni'                   => 'permit_empty|max_length[15]',
-            'rol'                   => 'required|in_list[empleado,acceso,coordinador]',
+            'rol'                   => 'required|in_list[empleado,administrador]',
             'password'              => $passwordRules,
             'password_confirmation' => $creating ? 'required|max_length[255]' : 'permit_empty|max_length[255]',
         ];
@@ -171,7 +171,7 @@ class Employees extends BaseController
             'user_name'     => trim($data['nombre'] . ' ' . $data['apellidos']),
             'user_email'    => $data['correo'],
             'user_role'     => $data['rol'],
-            'erp_is_admin'  => $data['rol'] === 'coordinador',
+            'erp_is_admin'  => $data['rol'] === 'administrador',
             'erp_user_name' => trim($data['nombre'] . ' ' . $data['apellidos']),
             'erp_user_role' => $data['rol'],
         ]);

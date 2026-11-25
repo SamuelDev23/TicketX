@@ -13,7 +13,7 @@ class Dashboard extends BaseController
             'events'   => (int) $db->table('eventos')->countAllResults(),
             'tickets'  => (int) $db->table('entradas')->countAllResults(),
             'users'    => (int) $db->table('usuarios')->whereIn('rol', ['usuario', 'comprador'])->countAllResults(),
-            'employees'=> (int) $db->table('usuarios')->whereIn('rol', ['empleado', 'acceso', 'coordinador'])->countAllResults(),
+            'employees'=> (int) $db->table('usuarios')->whereIn('rol', ['empleado', 'administrador'])->countAllResults(),
         ];
 
         $upcoming = $db->query(

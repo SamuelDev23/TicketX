@@ -15,7 +15,7 @@ class Auth extends BaseController
 
         $role = strtolower((string) session()->get('user_role'));
         $canAccessErp = (bool) session()->get('erp_can_access')
-            || in_array($role, ['coordinador', 'empleado', 'acceso'], true);
+            || in_array($role, ['administrador', 'empleado'], true);
 
         return $canAccessErp
             ? redirect()->route('erp-dashboard')

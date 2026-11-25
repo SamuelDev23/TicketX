@@ -20,23 +20,24 @@ class ValidacionEntrada extends BaseController
     public function validar(): ResponseInterface
     {
 
-    // Recuperamos el encabezado Authorization
-        $autorizacion = $this->request->getHeaderLine('Authorization');
+       $token = trim(substr($this->request->getHeaderLine('Authorization'), 7));
+       $usuario = $this->db->table('tokens_acceso ta')
+            ->select('u.id, u.nombre, u.apellidos, u.rol')
+            ->join('usuarios u', 'u.id = ta.usuario_id')
+            ->where('ta.token_hash', hash('sha256', $token))
+            ->where('ta.expires_at >', date('Y-m-d H:i:s'))
+            ->where('ta.revoked_at', null)
+            ->get()->getRowArray();
 
-    // Extraemos el token
-        $token = substr($autorizacion, 7);
+        if ($usuario === null || ! in_array($usuario['rol'], ['empleado', 'administrador'], true)) {
+            return $this->response->setStatusCode(403)->setJSON([
+                'correcto' => false,
+                'mensaje' => 'El usuario autenticado no puede validar entradas',
+            ]);
+        }
 
-    // Buscamos en tokens_acceso el usuario asociado al token
-        $usuario = $this->db->table('tokens_acceso')
-            ->select('usuario_id')
-            ->where('token_hash', $token)
-            ->get()
-            ->getRow();
-
-        $user_id = $usuario->usuario_id;
-
-
-       $datos = $this->request->getJSON(true);
+        $userId = (int) $usuario['id'];
+        $datos = $this->request->getJSON(true);
         $codigoQR = $datos['codigo_qr'] ?? null;
         $idEvento = $datos['id_evento'] ?? null;
 
@@ -95,12 +96,17 @@ class ValidacionEntrada extends BaseController
             ->where('id', $entrada['id'])
             ->update([
                 'utilizada_at' => date('Y-m-d H:i:s'),
-                'validada_por' => $user_id,
+                'validada_por' => $userId,
             ]);
 
         return $this->response->setStatuscode(200)->setJSON([
             'correcto'=>true,
             'tipo_entrada'=>$entrada['nombre'],
+            'validada_por' => [
+                'id' => $userId,
+                'nombre' => trim($usuario['nombre'] . ' ' . $usuario['apellidos']),
+                'rol' => $usuario['rol'],
+            ],
             'entradas_utilizadas'=>$entradasUtilizadas+1,
             'aforo_total'=>$aforoTotal
         ]);

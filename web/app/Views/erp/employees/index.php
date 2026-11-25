@@ -5,9 +5,8 @@
 <?= $this->section('content') ?>
 <?php
 $roleLabels = [
-    'coordinador' => 'Coordinador',
-    'empleado'    => 'Empleado',
-    'acceso'      => 'Personal de acceso',
+    'administrador' => 'Administrador',
+    'empleado'      => 'Empleado',
 ];
 ?>
 <section class="page-heading page-heading-actions">
@@ -25,7 +24,7 @@ $roleLabels = [
 
 <section class="event-toolbar" aria-label="Herramientas de empleados">
     <label class="search-box"><span>⌕</span><input type="search" placeholder="Buscar por nombre, correo o DNI..." data-employee-search></label>
-    <label class="filter-box"><span>▽</span><select data-employee-filter><option value="">Todos los roles</option><option value="coordinador">Coordinadores</option><option value="empleado">Empleados</option><option value="acceso">Personal de acceso</option></select></label>
+    <label class="filter-box"><span>▽</span><select data-employee-filter><option value="">Todos los roles</option><option value="administrador">Administradores</option><option value="empleado">Empleados</option></select></label>
 </section>
 
 <section class="table-card">
@@ -73,7 +72,7 @@ $roleLabels = [
             <label>Correo electrónico <b>*</b><input name="correo" type="email" maxlength="150" autocomplete="email" required></label>
             <label>Teléfono<input name="telefono" type="tel" maxlength="30" autocomplete="tel"></label>
             <label>DNI<input name="dni" maxlength="15"></label>
-            <label>Rol <b>*</b><select name="rol" required><option value="empleado">Empleado</option><option value="acceso">Personal de acceso</option><option value="coordinador">Coordinador</option></select></label>
+            <label>Rol <b>*</b><select name="rol" required><option value="empleado">Empleado</option><option value="administrador">Administrador</option></select></label>
             <label>Contraseña <b data-password-required>*</b><input name="password" type="password" minlength="8" maxlength="255" autocomplete="new-password" aria-describedby="employee-password-help"><small id="employee-password-help" class="field-help" data-password-help>Mínimo 8 caracteres.</small></label>
             <label>Confirmar contraseña <b data-password-required>*</b><input name="password_confirmation" type="password" minlength="8" maxlength="255" autocomplete="new-password"></label>
         </div>
