@@ -15,6 +15,9 @@ $routes->post('erp/eventos/(:num)', 'Erp\Events::update/$1', ['as' => 'erp-event
 $routes->post('erp/eventos/(:num)/eliminar', 'Erp\Events::delete/$1', ['as' => 'erp-events-delete', 'filter' => ['erpAdmin', 'csrf']]);
 $routes->get('erp/tickets', 'Erp\Tickets::index', ['as' => 'erp-tickets', 'filter' => 'erpAdmin']);
 $routes->get('erp/empleados', 'Erp\Employees::index', ['as' => 'erp-employees', 'filter' => 'erpAdmin']);
+$routes->post('erp/empleados', 'Erp\Employees::create', ['as' => 'erp-employees-create', 'filter' => ['erpAdmin', 'csrf']]);
+$routes->post('erp/empleados/(:num)', 'Erp\Employees::update/$1', ['as' => 'erp-employees-update', 'filter' => ['erpAdmin', 'csrf']]);
+$routes->post('erp/empleados/(:num)/eliminar', 'Erp\Employees::delete/$1', ['as' => 'erp-employees-delete', 'filter' => ['erpAdmin', 'csrf']]);
 $routes->get('api/v1/health', 'Api\V1\Health::index', ['as' => 'api-health']);
 
 //EVENTOS
@@ -31,8 +34,9 @@ $routes->match(['get', 'post'], 'pago/cancelado', 'Checkout::failure', ['as' => 
 $routes->post('pago/redsys/notificacion', 'Checkout::notify', ['as' => 'checkout.notify']);
 
 // ACCESO
-$routes->get('registro', 'Auth::register', ['as' => 'auth.register']);
+$routes->match(['GET', 'POST'], 'registro', 'Auth::register', ['as' => 'auth.register', 'filter' => 'csrf']);
 $routes->match(['GET', 'POST'], 'login', 'Auth::login', ['as' => 'auth.login', 'filter' => 'csrf']);
+$routes->post('auth/google', 'Auth::google', ['as' => 'auth.google', 'filter' => 'csrf']);
 $routes->post('logout', 'Auth::logout', ['as' => 'auth.logout', 'filter' => 'csrf']);
 
 // CONTACTO (formulario de interfaz; el envio real se conectara mas adelante)
@@ -44,18 +48,27 @@ $routes->post('perfil', 'Profile::update', ['as' => 'profile.update', 'filter' =
 //Ruta login
 $routes->post('api/v1/auth/login', 'Api\V1\Auth::login');
 
-//Ruta logout
-$routes->post('api/v1/auth/logout', 'Api\V1\Auth::logout');
 
-// Rutas para eventos
-$routes->get('api/v1/eventos', 'Api\V1\Eventos::index');
 
-// Ruta para consultar un evento por su ID
-$routes->get('api/v1/eventos', 'Api\V1\Eventos::index');
-$routes->get('api/v1/eventos/(:num)', 'Api\V1\Eventos::show/$1');
+$routes->group('api/v1/', ['filter' => 'apiAuth'], static function($routes) {
 
-// Rutas para tipos de entrada
-$routes->get('api/v1/eventos/(:num)/tipos-entrada', 'Api\V1\TiposEntrada::index/$1');
-$routes->get('api/v1/tipos-entrada/(:num)', 'Api\V1\TiposEntrada::show/$1');
+    //Ruta logout
+    $routes->post('auth/logout', 'Api\V1\Auth::logout');
 
-$routes->post('api/v1/validacionentrada', 'Api\V1\ValidacionEntrada::validar');
+    // Rutas para eventos
+    $routes->get('eventos', 'Api\V1\Eventos::index');
+
+    // Ruta para consultar un evento por su ID
+    $routes->get('eventos/(:num)', 'Api\V1\Eventos::show/$1');
+
+    // Rutas para tipos de entrada
+    $routes->get('eventos/(:num)/tipos-entrada', 'Api\V1\TiposEntrada::index/$1');
+    $routes->get('tipos-entrada/(:num)', 'Api\V1\TiposEntrada::show/$1');
+
+    // Consultar estadísticas de entradas de un evento
+    $routes->get('eventos/(:num)/entradas', 'Api\V1\Entradas::index/$1');
+
+    $routes->post('validacionentrada', 'Api\V1\ValidacionEntrada::validar');
+
+});
+

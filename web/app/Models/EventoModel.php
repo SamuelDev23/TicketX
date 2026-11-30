@@ -14,11 +14,16 @@ class EventoModel extends Model
 
     protected $allowedFields = [
         'nombre',
+        'categoria',
         'descripcion',
+        'lineup',
+        'preguntas_frecuentes',
         'lugar',
+        'ciudad',
         'fecha_inicio',
         'fecha_fin',
         'estado',
+        'edad_minima',
     ];
 
     protected $useTimestamps = true;

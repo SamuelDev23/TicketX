@@ -5,6 +5,7 @@ namespace App\Controllers;
 use App\Libraries\RedsysGateway;
 use App\Libraries\PurchaseMailer;
 use App\Libraries\PayPalGateway;
+use App\Libraries\EventCatalog;
 use CodeIgniter\Exceptions\PageNotFoundException;
 use Config\Redsys;
 use Config\PayPal;
@@ -20,7 +21,7 @@ class Checkout extends BaseController
 
         return view('checkout/index', [
             'event' => $event,
-            'events' => require APPPATH . 'Data/events.php',
+            'events' => (new EventCatalog())->all(),
             'categories' => $this->categories(),
             'selection' => $selection,
             'redsysReady' => $redsys->isConfigured(),
@@ -32,6 +33,10 @@ class Checkout extends BaseController
 
     public function paypalCreateOrder(string $id)
     {
+        if (! session()->get('user_logged_in')) {
+            return $this->response->setStatusCode(401)->setJSON(['error' => 'Debes iniciar sesion antes de comprar entradas.']);
+        }
+
         $event = $this->findEvent($id);
         $selection = $this->selection($event, (array) $this->request->getPost());
         $paypal = new PayPalGateway(config(PayPal::class));
@@ -49,6 +54,10 @@ class Checkout extends BaseController
 
     public function paypalCaptureOrder(string $id)
     {
+        if (! session()->get('user_logged_in')) {
+            return $this->response->setStatusCode(401)->setJSON(['error' => 'Debes iniciar sesion antes de comprar entradas.']);
+        }
+
         $event = $this->findEvent($id);
         $orderId = trim((string) $this->request->getPost('order_id'));
         $paypal = new PayPalGateway(config(PayPal::class));
@@ -79,6 +88,10 @@ class Checkout extends BaseController
 
     public function start(string $id)
     {
+        if (! session()->get('user_logged_in')) {
+            return redirect()->route('auth.login')->with('loginError', 'Inicia sesion antes de comprar entradas.');
+        }
+
         $event = $this->findEvent($id);
         $selection = $this->selection($event, (array) $this->request->getPost());
         $query = http_build_query($selection['quantities']);
@@ -119,6 +132,13 @@ class Checkout extends BaseController
             session()->remove('paypal_verified_' . $paypalOrder);
         }
         $successful = $paypalVerified || ($verified !== null && is_numeric($responseCode) && (int) $responseCode >= 0 && (int) $responseCode <= 99);
+
+        if ($successful && $event !== null && $selection !== null && session()->get('user_logged_in')) {
+            $paymentReference = $paypalOrder !== ''
+                ? $paypalOrder
+                : (string) ($verified['Ds_Order'] ?? $verified['DS_ORDER'] ?? 'redsys');
+            $this->recordPurchase($event, $selection, $paymentReference);
+        }
 
         return view('checkout/result', [
             'success' => $successful,
@@ -179,11 +199,7 @@ class Checkout extends BaseController
     /** @param array<string, mixed> $source */
     private function selection(array $event, array $source): array
     {
-        $prices = [
-            'general' => (int) $event['price'],
-            'vip' => (int) $event['price'] + 50,
-            'premium' => (int) $event['price'] + 105,
-        ];
+        $prices = array_map(static fn (mixed $price): int => (int) $price, $event['ticket_prices']);
         $labels = ['general' => 'Entrada General', 'vip' => 'Entrada VIP', 'premium' => 'Entrada Premium'];
         $quantities = [];
         $items = [];
@@ -224,13 +240,51 @@ class Checkout extends BaseController
 
     private function findEventOrNull(string $id): ?array
     {
-        foreach (require APPPATH . 'Data/events.php' as $event) {
-            if ($event['id'] === $id) {
-                return $event;
-            }
+        return (new EventCatalog())->find($id);
+    }
+
+    /** @param array<string, mixed> $selection */
+    private function recordPurchase(array $event, array $selection, string $paymentReference): void
+    {
+        $userId = (int) session()->get('user_id');
+        if ($userId < 1) {
+            return;
         }
 
-        return null;
+        $db = db_connect();
+        $types = $db->table('tipos_entrada')
+            ->where('evento_id', (int) $event['id'])
+            ->get()
+            ->getResultArray();
+        $typeIds = [];
+        foreach ($types as $type) {
+            $typeIds[strtolower((string) $type['nombre'])] = (int) $type['id'];
+        }
+
+        $labels = ['general' => 'entrada general', 'vip' => 'entrada vip', 'premium' => 'entrada premium'];
+        $db->transStart();
+        foreach ($selection['quantities'] as $key => $quantity) {
+            $typeId = $typeIds[$labels[$key]] ?? null;
+            if ($typeId === null) {
+                continue;
+            }
+
+            for ($index = 0; $index < (int) $quantity; $index++) {
+                $qrCode = hash('sha256', $paymentReference . ':' . $userId . ':' . $event['id'] . ':' . $key . ':' . $index);
+                if ($db->table('entradas')->where('codigo_qr', $qrCode)->countAllResults() > 0) {
+                    continue;
+                }
+
+                $db->table('entradas')->insert([
+                    'usuario_id'      => $userId,
+                    'tipo_entrada_id' => $typeId,
+                    'codigo_qr'       => $qrCode,
+                    'created_at'      => date('Y-m-d H:i:s'),
+                    'updated_at'      => date('Y-m-d H:i:s'),
+                ]);
+            }
+        }
+        $db->transComplete();
     }
 
     private function categories(): array

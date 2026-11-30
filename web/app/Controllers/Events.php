@@ -1,13 +1,14 @@
 <?php
 namespace App\Controllers;
 
+use App\Libraries\EventCatalog;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
 class Events extends BaseController
 {
     public function index(): string
     {
-        $events = require APPPATH . 'Data/events.php';
+        $events = (new EventCatalog())->all();
 
         $categories = [
             'conciertos' => ['label' => 'Conciertos', 'icon' => 'music_note'],
@@ -25,15 +26,8 @@ class Events extends BaseController
 
     public function show(string $id): string
     {
-        $events = require APPPATH . 'Data/events.php';
-        $event = null;
-
-        foreach ($events as $candidate) {
-            if ($candidate['id'] === $id) {
-                $event = $candidate;
-                break;
-            }
-        }
+        $events = (new EventCatalog())->all();
+        $event = (new EventCatalog())->find($id);
 
         if ($event === null) {
             throw PageNotFoundException::forPageNotFound('El evento solicitado no existe.');

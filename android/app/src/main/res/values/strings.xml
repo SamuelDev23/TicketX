@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">TicketX</string>
+    <string name="app_name">Eventik</string>
     <string name="connection_idle">Comprueba la conexión con la API de TicketX.</string>
     <string name="connection_check">Comprobar conexión</string>
     <string name="connection_checking">Conectando…</string>

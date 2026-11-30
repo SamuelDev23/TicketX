@@ -3,6 +3,7 @@ import java.net.URI
 plugins {
     id("com.android.application") version "8.13.2"
     id("org.jetbrains.kotlin.android") version "2.2.20"
+    id("org.jetbrains.kotlin.plugin.compose") version "2.2.20"
 }
 
 val configuredBaseUrl = providers.gradleProperty("TICKETX_API_BASE_URL").orNull
@@ -10,8 +11,8 @@ if (configuredBaseUrl != null) {
     val uri = URI.create(configuredBaseUrl)
     require(
         uri.scheme == "https" && uri.host != null && uri.userInfo == null &&
-            uri.query == null && uri.fragment == null &&
-            configuredBaseUrl.none { it == '"' || it == '\\' }
+                uri.query == null && uri.fragment == null &&
+                configuredBaseUrl.none { it == '"' || it == '\\' }
     ) { "TICKETX_API_BASE_URL debe ser una URL HTTPS sin credenciales, consulta ni fragmento." }
 }
 
@@ -29,6 +30,7 @@ android {
 
     buildFeatures {
         buildConfig = true
+        compose = true
     }
 
     buildTypes {

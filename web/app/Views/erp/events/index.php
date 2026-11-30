@@ -9,7 +9,12 @@
 </section>
 
 <?php if ($success): ?><div class="alert alert-success" data-auto-dismiss><?= esc($success) ?></div><?php endif ?>
-<?php if ($error): ?><div class="alert alert-error"><?= esc($error) ?></div><?php endif ?>
+<?php if ($error): ?>
+    <div class="alert alert-error">
+        <strong><?= esc($error) ?></strong>
+        <?php if ($errors !== []): ?><ul><?php foreach ($errors as $message): ?><li><?= esc($message) ?></li><?php endforeach ?></ul><?php endif ?>
+    </div>
+<?php endif ?>
 
 <section class="event-toolbar" aria-label="Herramientas de eventos">
     <label class="search-box"><span>⌕</span><input type="search" placeholder="Buscar evento..." data-event-search></label>
@@ -22,8 +27,9 @@
             <thead><tr><th>Evento</th><th>Fecha</th><th>Ubicación</th><th>Tickets</th><th>Estado</th><th>Acciones</th></tr></thead>
             <tbody>
             <?php foreach ($events as $event): ?>
+                <?php $cover = $event['imagenes'][0]['url'] ?? null; ?>
                 <tr data-event-row data-name="<?= esc(mb_strtolower($event['nombre']), 'attr') ?>" data-status="<?= esc($event['estado'], 'attr') ?>">
-                    <td><div class="event-cell"><span class="event-thumb theme-<?= ((int) $event['id'] % 5) + 1 ?>"><i></i></span><strong><?= esc($event['nombre']) ?></strong></div></td>
+                    <td><div class="event-cell"><span class="event-thumb theme-<?= ((int) $event['id'] % 5) + 1 ?><?= $cover ? ' has-image' : '' ?>"><?php if ($cover): ?><img src="<?= esc($cover, 'attr') ?>" alt="" loading="lazy"><?php else: ?><i></i><?php endif ?></span><strong><?= esc($event['nombre']) ?></strong></div></td>
                     <td><span class="cell-icon">▣</span> <?= esc(date('d/m/Y', strtotime($event['fecha_inicio']))) ?></td>
                     <td><span class="cell-icon">⌖</span> <?= esc($event['lugar']) ?></td>
                     <td><span class="cell-icon">◇</span> <?= number_format((int) $event['vendidos'], 0, ',', '.') ?> / <?= number_format((int) $event['capacidad'], 0, ',', '.') ?></td>
@@ -55,7 +61,7 @@
 <dialog class="erp-modal detail-modal" id="event-detail-modal">
     <div class="modal-header"><h2>Detalle del evento</h2><button type="button" data-modal-close aria-label="Cerrar">×</button></div>
     <div class="detail-grid">
-        <div class="detail-hero"><span class="event-cover" data-detail-cover><i></i></span><h3 data-detail-name></h3><span class="status-pill" data-detail-status></span><p data-detail-description></p></div>
+        <div class="detail-hero"><span class="event-cover" data-detail-cover><img data-detail-image alt="" hidden><i></i></span><div class="event-detail-gallery" data-detail-gallery></div><h3 data-detail-name></h3><span class="status-pill" data-detail-status></span><p data-detail-description></p></div>
         <div class="detail-info"><h3>Información del evento</h3>
             <dl><div><dt>▣ Fecha</dt><dd data-detail-date></dd></div><div><dt>⌖ Ubicación</dt><dd data-detail-location></dd></div><div><dt>◇ Tickets vendidos</dt><dd data-detail-tickets></dd></div><div><dt>♙ Usuarios registrados</dt><dd data-detail-users></dd></div><div><dt>▤ Empleados asignados</dt><dd data-detail-employees></dd></div></dl>
         </div>
@@ -64,18 +70,34 @@
 </dialog>
 
 <dialog class="erp-modal form-modal" id="event-form-modal">
-    <form method="post" action="<?= esc(url_to('erp-events-create'), 'attr') ?>" data-event-form>
+    <form method="post" action="<?= esc(url_to('erp-events-create'), 'attr') ?>" enctype="multipart/form-data" data-event-form>
         <?= csrf_field() ?>
         <div class="modal-header"><h2 data-form-title>Nuevo evento</h2><button type="button" data-modal-close aria-label="Cerrar">×</button></div>
-        <div class="modal-tabs" aria-label="Secciones del evento"><span class="is-active">▣ Información general</span><span>◇ Tickets</span><span>♙ Equipo</span><span>⚙ Avanzado</span></div>
         <div class="event-form-grid">
             <label>Nombre del evento <b>*</b><input name="nombre" maxlength="150" required></label>
+            <label>Ciudad <b>*</b><select name="ciudad" required>
+                <?php foreach (['A Coruña', 'Albacete', 'Alicante', 'Almería', 'Ávila', 'Badajoz', 'Barcelona', 'Bilbao', 'Burgos', 'Cáceres', 'Cádiz', 'Castellón de la Plana', 'Ceuta', 'Ciudad Real', 'Córdoba', 'Cuenca', 'Girona', 'Granada', 'Guadalajara', 'Huelva', 'Huesca', 'Jaén', 'Las Palmas de Gran Canaria', 'León', 'Lleida', 'Logroño', 'Lugo', 'Madrid', 'Málaga', 'Melilla', 'Mérida', 'Murcia', 'Ourense', 'Oviedo', 'Palencia', 'Pamplona', 'Pontevedra', 'Salamanca', 'San Sebastián', 'Santa Cruz de Tenerife', 'Santander', 'Segovia', 'Sevilla', 'Soria', 'Tarragona', 'Teruel', 'Toledo', 'Valencia', 'Valladolid', 'Vitoria-Gasteiz', 'Zamora', 'Zaragoza'] as $city): ?><option value="<?= esc($city, 'attr') ?>"><?= esc($city) ?></option><?php endforeach ?>
+            </select></label>
+            <label>Categoría <b>*</b><select name="categoria" required><option value="conciertos">Conciertos</option><option value="festivales">Festivales</option><option value="teatro">Teatro</option><option value="deportes">Deportes</option><option value="comedia">Comedia</option></select></label>
             <label>Ubicación <b>*</b><input name="lugar" maxlength="200" required></label>
             <label class="span-row">Descripción <b>*</b><textarea name="descripcion" rows="4" maxlength="2000" required></textarea></label>
             <label>Fecha de inicio <b>*</b><input name="fecha_inicio" type="datetime-local" required></label>
             <label>Fecha de fin <b>*</b><input name="fecha_fin" type="datetime-local" required></label>
             <label>Capacidad total <b>*</b><input name="capacidad" type="number" min="1" required></label>
             <label>Estado <b>*</b><select name="estado" required><option value="publicado">Publicado</option><option value="borrador">Borrador</option></select></label>
+            <label>Precio General (€) <b>*</b><input name="precio_general" type="number" min="0" step="0.01" required></label>
+            <label>Precio VIP (€) <input name="precio_vip" type="number" min="0" step="0.01"></label>
+            <label>Precio Premium (€) <input name="precio_premium" type="number" min="0" step="0.01"></label>
+            <label>Edad mínima <b>*</b><input name="edad_minima" type="number" min="0" max="100" required></label>
+            <label class="span-row">Line up <textarea name="lineup" rows="4" maxlength="5000" placeholder="Artistas, horarios y programación..."></textarea></label>
+            <label class="span-row">Preguntas frecuentes <textarea name="preguntas_frecuentes" rows="5" maxlength="5000" placeholder="Una pregunta y su respuesta por línea..."></textarea></label>
+            <div class="event-image-manager span-row">
+                <label>Imágenes del evento <input name="imagenes[]" type="file" accept="image/jpeg,image/png,image/webp" multiple data-event-images></label>
+                <p class="field-help">Hasta 5 imágenes JPEG, PNG o WebP. Máximo 5 MB por imagen.</p>
+                <div class="event-image-grid" data-existing-event-images></div>
+                <div class="event-image-grid" data-new-event-images></div>
+                <p class="image-counter" data-event-image-counter>0 de 5 imágenes</p>
+            </div>
         </div>
         <div class="modal-actions"><button class="secondary-button" type="button" data-modal-close>Cancelar</button><button class="primary-button" type="submit">Guardar cambios</button></div>
     </form>

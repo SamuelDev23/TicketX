@@ -20,18 +20,23 @@ class ValidacionEntrada extends BaseController
     public function validar(): ResponseInterface
     {
 
+    // Recuperamos el encabezado Authorization
+        $autorizacion = $this->request->getHeaderLine('Authorization');
 
-    /*if ($idUsuario === null) {
-        return $this->response->setStatusCode(401)->setJSON([
-            'correcto' => false,
-            'mensaje' => 'Token inválido o caducado'
-        ]);
-    }*/
+    // Extraemos el token
+        $token = substr($autorizacion, 7);
+
+    // Buscamos en tokens_acceso el usuario asociado al token
+    $user_id = $this->db->table('tokens_acceso')
+        ->select('usuario_id, token_hash')
+        ->where('tokens_acceso.token_hash', $token)->get()->getRow()
+        ->usuario_id ;
 
 
        $datos = $this->request->getJSON(true);
         $codigoQR = $datos['codigo_qr'] ?? null;
         $idEvento = $datos['id_evento'] ?? null;
+
 
         if (!$codigoQR || !$idEvento) {
             return $this->response->setStatusCode(400)->setJSON([
@@ -82,20 +87,12 @@ class ValidacionEntrada extends BaseController
             ]);
         }
 
-        if ($entradasUtilizadas >= $aforoTotal) {
-            return $this->response->setStatuscode(400)->setJSON([
-                'correcto' => false,
-                'mensaje'=> 'Aforo completo'
-            ]);
-
-        }
-
 
         $this->db->table('entradas')
             ->where('id', $entrada['id'])
             ->update([
                 'utilizada_at' => date('Y-m-d H:i:s'),
-                'validada_por' => $idUsuario
+                'validada_por' => $user_id,
             ]);
 
         return $this->response->setStatuscode(200)->setJSON([

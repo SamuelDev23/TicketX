@@ -21,18 +21,23 @@
 
     <section class="auth-card register-card" aria-labelledby="register-title">
         <h2 id="register-title"><span class="material-symbols-rounded" aria-hidden="true">confirmation_number</span>Regístrate gratis</h2>
-        <form class="auth-form" data-auth-form="register">
-            <label class="auth-field"><span class="material-symbols-rounded">person</span><span class="sr-only">Nombre completo</span><input name="name" type="text" autocomplete="name" placeholder="Nombre completo" required></label>
-            <label class="auth-field"><span class="material-symbols-rounded">mail</span><span class="sr-only">Correo electrónico</span><input name="email" type="email" autocomplete="email" placeholder="Correo electrónico" required></label>
+        <?php if ($googleRedirect ?? false): ?><p class="form-message is-visible is-success" role="status">No existe una cuenta con ese correo de Google. Regístrate para continuar.</p><?php endif; ?>
+        <form class="auth-form" action="<?= esc(url_to('auth.register'), 'attr') ?>" method="post" data-auth-form="register">
+            <?= csrf_field() ?>
+            <label class="auth-field"><span class="material-symbols-rounded">person</span><span class="sr-only">Nombre</span><input name="first_name" type="text" value="<?= esc(old('first_name'), 'attr') ?>" autocomplete="given-name" placeholder="Nombre" required></label>
+            <label class="auth-field"><span class="material-symbols-rounded">person</span><span class="sr-only">Apellidos</span><input name="last_name" type="text" value="<?= esc(old('last_name'), 'attr') ?>" autocomplete="family-name" placeholder="Apellidos" required></label>
+            <label class="auth-field"><span class="material-symbols-rounded">mail</span><span class="sr-only">Correo electrónico</span><input name="email" type="email" value="<?= esc(old('email'), 'attr') ?>" autocomplete="email" placeholder="Correo electrónico" required></label>
             <label class="auth-field"><span class="material-symbols-rounded">lock</span><span class="sr-only">Contraseña</span><input name="password" type="password" autocomplete="new-password" placeholder="Contraseña" minlength="8" required><button type="button" class="password-toggle" aria-label="Mostrar contraseña"><span class="material-symbols-rounded">visibility_off</span></button></label>
             <label class="auth-field"><span class="material-symbols-rounded">lock</span><span class="sr-only">Confirmar contraseña</span><input name="password_confirmation" type="password" autocomplete="new-password" placeholder="Confirmar contraseña" minlength="8" required><button type="button" class="password-toggle" aria-label="Mostrar contraseña"><span class="material-symbols-rounded">visibility_off</span></button></label>
             <label class="check-row"><input name="terms" type="checkbox" required><span>Acepto los <a href="#">términos y condiciones</a>.</span></label>
             <label class="check-row"><input name="news" type="checkbox" checked><span>Quiero recibir novedades y promociones.</span></label>
-            <p class="form-message" role="status" aria-live="polite"></p>
+            <?php $message = $registerError ?? ($validation?->getError('first_name') ?: $validation?->getError('last_name') ?: $validation?->getError('email') ?: $validation?->getError('password_confirmation') ?: $validation?->getError('password') ?: $validation?->getError('terms')); ?>
+            <p class="form-message <?= $message ? 'is-visible' : '' ?>" role="alert" aria-live="polite"><?= esc($message ?? '') ?></p>
             <button class="submit-button" type="submit">Crear cuenta</button>
         </form>
         <div class="auth-divider"><span>o</span></div>
-        <button class="google-button" type="button"><?= view('components/google_logo') ?>Continuar con Google</button>
+        <button class="google-custom-button" type="button" data-google-mode="register" data-google-endpoint="<?= esc(url_to('auth.google'), 'attr') ?>" data-google-client-id="<?= esc((string) env('google.clientId', ''), 'attr') ?>"><?= view('components/google_logo') ?><span>Registrarse con Google</span></button>
+        <p class="form-message google-message" role="alert" aria-live="polite"></p>
         <p class="auth-switch">¿Ya tienes cuenta? <a href="<?= esc(url_to('auth.login'), 'attr') ?>">Inicia sesión</a></p>
     </section>
 </div>
