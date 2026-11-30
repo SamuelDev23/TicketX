@@ -49,4 +49,115 @@ class Entradas extends BaseController
             ],
         ]);
     }
+
+    //Crear una entrada nueva cuando se realiza la venta
+    public function vender() :ResponseInterface
+    {
+        // 1. Recibimos los datos JSON enviados 
+        $datos = $this->request->getJSON(true);
+        
+        if (!is_array($datos)) {
+            return $this->response
+                ->setStatusCode(400)
+                ->setJSON([
+                    'error' => 'Esperamos un array de datos en formato JSON'
+                ]);
+        }
+
+        
+        $entradas = [];
+        $entradasJson = $datos['entradas'] ?? null;
+        if (!$entradasJson || !is_array($entradasJson)) {
+            return $this->response
+                ->setStatusCode(400)
+                ->setJSON([
+                    'error' => 'Faltan datos de entradas o no es un array'
+                ]);
+        }
+
+        $eventID=$datos['id_evento'] ?? null;
+        if (!$eventID || !is_int($eventID)) {
+            return $this->response
+                ->setStatusCode(400)
+                ->setJSON([
+                    'error' => 'Falta el id del evento o no es un entero'
+                ]);
+        }
+
+        foreach ($entradasJson as $entrada) {
+
+            $tipoId = $entrada['tipo_id'] ?? null;
+            $cantidad = $entrada['cantidad'] ?? null;
+
+            if (!$tipoId || !$cantidad || !is_int($cantidad) || $cantidad <= 0) {
+                return $this->response
+                    ->setStatusCode(400)
+                    ->setJSON([
+                        'error' => 'Datos de entrada inválidos'
+                    ]);
+            }
+
+
+            $entradas[] = [
+                'tipo_id' => $tipoId,
+                'cantidad' => $cantidad
+            ];
+
+        }
+
+        // escribimos en la base de datos las entradas vendidas
+        $db = db_connect();
+
+        $client = $db->table('usuarios')->select('id')->where('nombre', 'TAQUILLA')->get()->getRowArray();
+        $clientID = $client['id'] ?? null;
+
+
+        $cont_respuesta = [
+            'entradas' => []
+        ];
+
+        $db->transStart();
+        foreach ($entradas as $entrada) {
+            for ($i = 0; $i < $entrada['cantidad']; $i++) {
+                
+                //TODO: el user id no debe ser el usuario que realiza la venta
+                $codigoQR = hash('sha256', 'TAQUILLA' . ':' . $clientID . ':' . $eventID . ':' . bin2hex(random_bytes(16)));
+                $db->table('entradas')->insert([
+                    'usuario_id'      => $clientID,    
+                    'tipo_entrada_id' => $entrada['tipo_id'],
+                    'codigo_qr' => $codigoQR,
+                    'created_at'      => date('Y-m-d H:i:s'),
+                    'updated_at'      => date('Y-m-d H:i:s'),
+                ]);
+                $cont_respuesta['entradas'][] = [
+                    'tipo_id' => $entrada['tipo_id'],
+                    'codigo_qr' => $codigoQR,
+                    'created_at' => date('Y-m-d H:i:s'),
+                ];
+                
+            }
+        }
+
+
+        $db->transComplete();
+        $resultado = $db->transStatus();
+
+        if ($resultado === false) {
+            return $this->response->setStatusCode(500)->setJSON([
+                'correcto' => false,
+                'mensaje' => 'Error al procesar la venta de entradas, prueba otra vez'
+            ]);
+        }
+
+        $cont_respuesta['id_evento'] = $eventID;
+        $cont_respuesta['total_entradas'] = count($cont_respuesta['entradas']);
+
+
+        return $this->response->setJSON([
+            'correcto' => true,
+            'mensaje' => 'Entradas procesadas correctamente',
+            'entradas' => $cont_respuesta,
+        ]);
+    }
+
 }
