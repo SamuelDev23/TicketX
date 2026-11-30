@@ -28,11 +28,11 @@
             <?php if ($paymentError = session()->getFlashdata('payment_error')): ?><p class="purchase-message is-error" role="alert"><?= esc($paymentError) ?></p><?php endif ?>
             <div class="ticket-panel-heading"><h2 id="ticket-title">Compra tus entradas</h2><span>desde <strong><?= esc((string) $event['price']) ?> €</strong></span></div>
             <div class="ticket-types">
-                <?php foreach ([
+                <?php foreach (array_filter([
                     ['general', 'confirmation_number', 'Entrada General', 'Acceso al evento', $event['ticket_prices']['general'], 1],
                     ['vip', 'crown', 'Entrada VIP', 'Zona preferente, acceso lounge y más', $event['ticket_prices']['vip'], 0],
                     ['premium', 'star', 'Entrada Premium', 'Experiencia completa y zona VIP', $event['ticket_prices']['premium'], 0],
-                ] as [$key, $icon, $name, $description, $price, $quantity]): ?>
+                ], static fn (array $ticket): bool => (float) $ticket[4] > 0) as [$key, $icon, $name, $description, $price, $quantity]): ?>
                     <div class="ticket-type" data-ticket-key="<?= esc($key, 'attr') ?>" data-ticket-price="<?= esc((string) $price, 'attr') ?>">
                         <span class="material-symbols-rounded ticket-type-icon"><?= esc($icon) ?></span><div><h3><?= esc($name) ?></h3><p><?= esc($description) ?></p></div><strong><?= esc((string) $price) ?> €</strong>
                         <div class="quantity-picker"><button type="button" data-quantity="minus" aria-label="Quitar una entrada">−</button><output><?= esc((string) $quantity) ?></output><button type="button" data-quantity="plus" aria-label="Añadir una entrada">+</button></div>

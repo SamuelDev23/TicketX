@@ -24,11 +24,12 @@ $routes->get('api/v1/health', 'Api\V1\Health::index', ['as' => 'api-health']);
 $routes->get('eventos', 'Events::index', ['as' => 'events.index']);
 $routes->get('eventos/(:segment)', 'Events::show/$1', ['as' => 'events.show']);
 
-// CHECKOUT Y REDSYS (sin persistencia hasta conectar la base de datos)
+// CHECKOUT Y PAGOS (las entradas se persisten al confirmar el pago)
 $routes->get('checkout/(:segment)', 'Checkout::show/$1', ['as' => 'checkout.show']);
 $routes->post('checkout/(:segment)/redsys', 'Checkout::start/$1', ['as' => 'checkout.start', 'filter' => 'csrf']);
 $routes->post('checkout/(:segment)/paypal/order', 'Checkout::paypalCreateOrder/$1', ['as' => 'checkout.paypal.create']);
 $routes->post('checkout/(:segment)/paypal/capture', 'Checkout::paypalCaptureOrder/$1', ['as' => 'checkout.paypal.capture']);
+$routes->post('checkout/(:segment)/paypal/cancel', 'Checkout::paypalCancelOrder/$1', ['as' => 'checkout.paypal.cancel']);
 $routes->match(['get', 'post'], 'pago/confirmado', 'Checkout::success', ['as' => 'checkout.success']);
 $routes->match(['get', 'post'], 'pago/cancelado', 'Checkout::failure', ['as' => 'checkout.failure']);
 $routes->post('pago/redsys/notificacion', 'Checkout::notify', ['as' => 'checkout.notify']);
@@ -39,8 +40,9 @@ $routes->match(['GET', 'POST'], 'login', 'Auth::login', ['as' => 'auth.login', '
 $routes->post('auth/google', 'Auth::google', ['as' => 'auth.google', 'filter' => 'csrf']);
 $routes->post('logout', 'Auth::logout', ['as' => 'auth.logout', 'filter' => 'csrf']);
 
-// CONTACTO (formulario de interfaz; el envio real se conectara mas adelante)
+// CONTACTO
 $routes->get('contacto', 'Contact::index', ['as' => 'contact']);
+$routes->post('contacto', 'Contact::submit', ['as' => 'contact.submit', 'filter' => 'csrf']);
 
 $routes->get('perfil', 'Profile::index', ['as' => 'profile']);
 $routes->get('perfil/entradas', 'Profile::tickets', ['as' => 'profile.tickets']);

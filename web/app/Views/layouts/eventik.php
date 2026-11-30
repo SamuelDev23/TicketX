@@ -28,7 +28,7 @@
             <p class="footer-tagline">Tus eventos favoritos,<br>siempre a un ticket de distancia.</p>
             <nav class="footer-nav" aria-label="Navegación del pie de página"><a href="<?= esc(url_to('home'), 'attr') ?>">Inicio</a><a href="<?= esc(url_to('events.index'), 'attr') ?>">Eventos</a><a href="<?= esc(url_to('home'), 'attr') ?>#categorias">Categorías</a><button type="button" data-info="tickets">Mis entradas</button><a href="<?= esc(url_to('contact'), 'attr') ?>">Contacto</a></nav>
             <div class="social-links" aria-label="Redes sociales">
-                <?php foreach (['instagram' => 'Instagram', 'facebook' => 'Facebook', 'youtube' => 'YouTube', 'tiktok' => 'TikTok'] as $icon => $label): ?>
+                <?php foreach (['instagram' => 'Instagram', 'youtube' => 'YouTube', 'tiktok' => 'TikTok'] as $icon => $label): ?>
                     <button class="icon-button" type="button" data-info="social" aria-label="<?= esc($label, 'attr') ?>">
                         <?php if ($icon === 'facebook'): ?>
                             <span class="material-symbols-rounded" aria-hidden="true">thumb_up</span>

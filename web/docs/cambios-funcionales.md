@@ -6,6 +6,8 @@ La creación y edición de eventos permite seleccionar hasta cinco imágenes JPG
 
 La ficha pública incluye una galería de imágenes, preguntas frecuentes en acordeón con animaciones suaves y un botón para compartir la URL pública del evento. El botón de favoritos fue eliminado.
 
+El ERP permite gestionar las preguntas frecuentes mediante filas repetibles de pregunta y respuesta. Al guardar, se mantienen en el formato compatible con el acordeón público y se pueden editar junto con el resto del evento.
+
 ## Aforo
 
 El aforo pertenece al evento y se almacena en `eventos.aforo`. Los tipos de entrada mantienen el nombre y el precio, pero no gestionan el aforo. Cuando las entradas vendidas alcanzan el aforo, el evento deja de mostrarse públicamente y no permite nuevas compras. El ERP conserva el evento visible para la administración.
@@ -15,6 +17,10 @@ El aforo pertenece al evento y se almacena en `eventos.aforo`. Los tipos de entr
 La compra requiere que el usuario esté registrado. El checkout permite utilizar Redsys o PayPal y muestra el panel de PayPal dentro del resumen del pedido con una transición suave.
 
 PayPal registra la compra una sola vez después de una captura `COMPLETED`. La confirmación utiliza un token firmado y la sesión para evitar duplicados o mostrar un error después de un pago correcto. Redsys mantiene su flujo de retorno y notificación validada.
+
+El checkout crea una reserva temporal de 15 minutos antes de enviar al usuario a la pasarela. La disponibilidad suma las entradas confirmadas y las reservas pendientes no caducadas.
+
+La cancelación del pago elimina la reserva y libera las plazas. Si el usuario abandona la pasarela, la reserva pasa a caducada cuando supera su fecha límite. El pago confirmado convierte la reserva en entradas persistidas en `entradas` y elimina `reservas` y `reservas_detalle`. Tampoco está implementada la cancelación posterior de una compra confirmada ni la liberación manual de sus entradas.
 
 ## Mis entradas
 

@@ -133,7 +133,7 @@ class Events extends BaseController
             'precio_premium' => (string) $this->request->getPost('precio_premium'),
             'edad_minima'   => (string) $this->request->getPost('edad_minima'),
             'lineup'         => trim((string) $this->request->getPost('lineup')),
-            'preguntas_frecuentes' => trim((string) $this->request->getPost('preguntas_frecuentes')),
+            'faq_items' => $this->faqItemsFromRequest(),
         ];
 
         $rules = [
@@ -153,6 +153,17 @@ class Events extends BaseController
             'lineup'         => 'permit_empty|max_length[5000]',
             'preguntas_frecuentes' => 'permit_empty|max_length[5000]',
         ];
+
+        $faqErrors = [];
+        foreach ($input['faq_items'] as $index => $faqItem) {
+            if (($faqItem['question'] === '') !== ($faqItem['answer'] === '')) {
+                $faqErrors['faq_' . ($index + 1)] = 'Cada pregunta frecuente debe tener pregunta y respuesta.';
+            }
+        }
+        $input['preguntas_frecuentes'] = $this->serializeFaq($input['faq_items']);
+        if ($faqErrors !== []) {
+            return $this->invalidInput($input, $faqErrors);
+        }
 
         if (! $this->validateData($input, $rules)) {
             return $this->invalidInput($input, $this->validator->getErrors());
@@ -293,6 +304,34 @@ class Events extends BaseController
         }
 
         return [];
+    }
+
+    /** @return list<array{question:string,answer:string}> */
+    private function faqItemsFromRequest(): array
+    {
+        $questions = (array) $this->request->getPost('faq_question');
+        $answers = (array) $this->request->getPost('faq_answer');
+        $items = [];
+        $count = max(count($questions), count($answers));
+        for ($index = 0; $index < $count; $index++) {
+            $items[] = [
+                'question' => trim((string) ($questions[$index] ?? '')),
+                'answer' => trim((string) ($answers[$index] ?? '')),
+            ];
+        }
+        return $items;
+    }
+
+    /** @param list<array{question:string,answer:string}> $items */
+    private function serializeFaq(array $items): string
+    {
+        $lines = [];
+        foreach ($items as $item) {
+            if ($item['question'] === '' && $item['answer'] === '') continue;
+            $question = rtrim($item['question'], " ?") . '?';
+            $lines[] = $question . ' ' . $item['answer'];
+        }
+        return trim(implode("\n", $lines));
     }
 
     private function syncTicketTypes(int $eventId, array $input): void

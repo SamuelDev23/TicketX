@@ -2,7 +2,15 @@
 
 ## Propósito
 
-La web pública permite descubrir eventos, registrarse, iniciar sesión, consultar el perfil y comenzar el proceso de compra de entradas.
+La web pública permite descubrir eventos, registrarse, iniciar sesión, consultar el perfil y comprar entradas.
+
+## Checkout, reservas y cancelaciones
+
+El checkout comprueba la disponibilidad y crea una reserva temporal antes de enviar al usuario a Redsys o PayPal. La reserva bloquea las plazas durante 15 minutos.
+
+La compra solo se guarda cuando el pago se confirma correctamente. En ese momento se crean las filas correspondientes en `entradas`, asociadas al usuario, al tipo de entrada y al código QR, y se eliminan la reserva y sus detalles temporales.
+
+Si el usuario cancela el pago, la ruta `/pago/cancelado` elimina la reserva y libera las plazas. Si abandona la pasarela, la reserva se libera automáticamente al caducar. La web no ofrece actualmente una acción para cancelar una compra ya confirmada ni para devolver esas entradas al aforo.
 
 ## Rutas principales
 
@@ -21,6 +29,7 @@ La web pública permite descubrir eventos, registrarse, iniciar sesión, consult
 | `POST` | `/checkout/{slug}/redsys` | Inicio de pago con Redsys. |
 | `POST` | `/checkout/{slug}/paypal/order` | Creación de orden PayPal. |
 | `POST` | `/checkout/{slug}/paypal/capture` | Captura de orden PayPal. |
+| `POST` | `/checkout/{slug}/paypal/cancel` | Libera la reserva de PayPal cancelada. |
 | `GET/POST` | `/pago/confirmado` | Resultado correcto del pago. |
 | `GET/POST` | `/pago/cancelado` | Resultado cancelado del pago. |
 | `GET` | `/contacto` | Formulario de contacto. |
@@ -67,6 +76,8 @@ Entre los alias registrados se encuentra apiAuth, asociado al filtro ApiAuthFilt
 ## Seguridad
 
 Los formularios que cambian datos deben usar CSRF. Las sesiones deben mantenerse en el servidor y las credenciales nunca deben guardarse en texto plano. Los pagos deben validar la notificación del proveedor antes de considerar una compra confirmada.
+
+La confirmación de Redsys se procesa mediante el retorno del usuario y la notificación validada de la pasarela. PayPal se considera confirmado después de una captura `COMPLETED`. La interfaz no presenta una compra como confirmada si el pago no ha sido aprobado o si ya no queda aforo suficiente.
 
 ## Relación con Android y el programa
 

@@ -6,17 +6,21 @@
 
     if (!form) return;
 
+    const submitButton = form.querySelector('.contact-submit');
+
     const updateCounter = () => {
         counter.textContent = `${message.value.length} / 500`;
     };
 
     message.addEventListener('input', updateCounter);
     form.addEventListener('submit', (event) => {
-        event.preventDefault();
-        if (!form.reportValidity()) return;
+        if (!form.reportValidity()) {
+            event.preventDefault();
+            return;
+        }
 
-        status.textContent = 'Gracias por escribirnos. Hemos recibido tu mensaje.';
-        form.reset();
-        updateCounter();
+        submitButton.disabled = true;
+        submitButton.setAttribute('aria-busy', 'true');
+        submitButton.lastChild.textContent = ' Enviando...';
     });
 })();

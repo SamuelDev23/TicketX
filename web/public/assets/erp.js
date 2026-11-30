@@ -121,6 +121,36 @@
     const ticketPrice = (event, name) => event?.[`precio_${name.toLowerCase()}`]
         ?? event?.tipos_entrada?.find((ticketType) => ticketType.nombre.toLowerCase() === name.toLowerCase())?.precio
         ?? '';
+    const faqList = eventForm?.querySelector('[data-faq-list]');
+    const parseFaq = (text) => String(text || '').split(/\n+/).map((line) => line.trim()).filter(Boolean).map((line) => {
+        const separator = line.indexOf('?');
+        return separator >= 0
+            ? { question: line.slice(0, separator).trim(), answer: line.slice(separator + 1).trim() }
+            : { question: line, answer: '' };
+    });
+    const renderFaq = (items = []) => {
+        if (!faqList) return;
+        faqList.replaceChildren();
+        const rows = items.length ? items : [{ question: '', answer: '' }];
+        rows.forEach((item) => {
+            const row = document.createElement('div');
+            row.className = 'faq-row';
+            row.innerHTML = `<label>Pregunta<input name="faq_question[]" maxlength="250" value="${String(item.question || '').replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}" placeholder="¿Qué quieres saber?"></label><label>Respuesta<input name="faq_answer[]" maxlength="1000" value="${String(item.answer || '').replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}" placeholder="Escribe la respuesta"></label><button class="faq-remove" type="button" data-faq-remove>Eliminar</button>`;
+            faqList.append(row);
+        });
+    };
+    faqList?.addEventListener('click', (event) => {
+        if (!event.target.closest('[data-faq-remove]')) return;
+        event.target.closest('.faq-row')?.remove();
+        if (!faqList.children.length) renderFaq();
+    });
+    eventForm?.querySelector('[data-faq-add]')?.addEventListener('click', () => {
+        const currentItems = [...faqList.querySelectorAll('.faq-row')].map((row) => ({
+            question: row.querySelector('[name="faq_question[]"]').value,
+            answer: row.querySelector('[name="faq_answer[]"]').value,
+        }));
+        renderFaq(currentItems.concat({ question: '', answer: '' }));
+    });
 
     const remainingExistingImages = () => currentImages.filter((image) => {
         const checkbox = existingImagesContainer?.querySelector(`[value="${image.id}"]`);
@@ -283,7 +313,7 @@
         eventForm.querySelector('[name="precio_premium"]').value = ticketPrice(event, 'premium');
         eventForm.querySelector('[name="edad_minima"]').value = event?.edad_minima ?? 0;
         eventForm.querySelector('[name="lineup"]').value = event?.lineup || '';
-        eventForm.querySelector('[name="preguntas_frecuentes"]').value = event?.preguntas_frecuentes || '';
+        renderFaq(event?.faq_items || parseFaq(event?.preguntas_frecuentes));
         renderExistingImages(event?.imagenes || []);
         renderNewImages();
         formModal.showModal();

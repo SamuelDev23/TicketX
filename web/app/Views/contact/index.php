@@ -21,8 +21,17 @@
 
     <div class="contact-layout container">
         <section class="contact-card contact-form-card" aria-labelledby="contact-form-title">
+            <?php if ($contactSuccess ?? false): ?>
+                <div class="contact-success" role="status">
+                    <span class="contact-success-icon"><span class="material-symbols-rounded" aria-hidden="true">check</span></span>
+                    <h2 id="contact-form-title">Gracias por contactarte con nosotros</h2>
+                    <p>En un momento nos comunicaremos contigo a través de tu correo. Si no has recibido el mensaje, verifica en la bandeja de entrada.</p>
+                </div>
+            <?php else: ?>
             <h2 id="contact-form-title">Envíanos un mensaje</h2>
-            <form id="contact-form" novalidate>
+            <?php if ($contactError ?? false): ?><p class="contact-form-status is-error" role="alert"><?= esc($contactError) ?></p><?php endif ?>
+            <form id="contact-form" action="<?= esc(url_to('contact.submit'), 'attr') ?>" method="post" novalidate>
+                <?= csrf_field() ?>
                 <div class="contact-field-grid">
                     <label class="contact-field">
                         <span>Nombre completo</span>
@@ -44,6 +53,7 @@
                 <p class="contact-form-status" id="contact-form-status" role="status" aria-live="polite"></p>
                 <button class="button button-primary contact-submit" type="submit"><span class="material-symbols-rounded" aria-hidden="true">send</span>Enviar mensaje</button>
             </form>
+            <?php endif ?>
         </section>
 
         <aside class="contact-sidebar">
@@ -57,15 +67,6 @@
                     <span class="contact-method-icon"><span class="material-symbols-rounded" aria-hidden="true">call</span></span>
                     <span><strong>Teléfono</strong><span>+34 900 123 456</span><small>Lun – Vie, 9:00 – 18:00</small></span>
                 </a>
-            </section>
-
-            <section class="contact-help" aria-labelledby="contact-help-title">
-                <div>
-                    <h2 id="contact-help-title">¿Necesitas ayuda rápida?</h2>
-                    <p>Consulta nuestras preguntas frecuentes y encuentra respuestas al instante.</p>
-                    <a class="button button-outline" href="<?= esc(url_to('home'), 'attr') ?>#ayuda">Ir a Ayuda <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span></a>
-                </div>
-                <span class="contact-help-art material-symbols-rounded" aria-hidden="true">contact_support</span>
             </section>
         </aside>
     </div>

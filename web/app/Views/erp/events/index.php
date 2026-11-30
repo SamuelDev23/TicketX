@@ -90,7 +90,11 @@
             <label>Precio Premium (€) <input name="precio_premium" type="number" min="0" step="0.01"></label>
             <label>Edad mínima <b>*</b><input name="edad_minima" type="number" min="0" max="100" required></label>
             <label class="span-row">Line up <textarea name="lineup" rows="4" maxlength="5000" placeholder="Artistas, horarios y programación..."></textarea></label>
-            <label class="span-row">Preguntas frecuentes <textarea name="preguntas_frecuentes" rows="5" maxlength="5000" placeholder="Una pregunta y su respuesta por línea..."></textarea></label>
+            <div class="span-row faq-manager" data-faq-manager>
+                <div class="faq-manager-heading"><label>Preguntas frecuentes</label><button class="secondary-button" type="button" data-faq-add>Añadir pregunta</button></div>
+                <div class="faq-list" data-faq-list></div>
+                <p class="field-help">Añade cada pregunta y su respuesta en una fila independiente.</p>
+            </div>
             <div class="event-image-manager span-row">
                 <label>Imágenes del evento <input name="imagenes[]" type="file" accept="image/jpeg,image/png,image/webp" multiple data-event-images></label>
                 <p class="field-help">Hasta 5 imágenes JPEG, PNG o WebP. Máximo 5 MB por imagen.</p>
