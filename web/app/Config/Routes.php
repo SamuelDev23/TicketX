@@ -76,5 +76,7 @@ $routes->group('api/v1/', ['filter' => 'apiAuth'], static function($routes) {
 
     $routes->post('validacionentrada', 'Api\V1\ValidacionEntrada::validar');
 
+    $routes->post('entradas/vender', 'Api\V1\Entradas::vender');
+
 });
 
