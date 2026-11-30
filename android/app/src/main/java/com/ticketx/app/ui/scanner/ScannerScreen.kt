@@ -1,3 +1,4 @@
+
 package com.ticketx.app.ui.scanner
 
 import androidx.compose.foundation.layout.Arrangement
@@ -86,13 +87,22 @@ fun ScannerScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .focusRequester(focusRequester),
-                    label = { Text(stringResource(R.string.scanner_input)) },
+                    label = {
+                        Text(stringResource(R.string.scanner_input))
+                    },
                     leadingIcon = {
-                        Icon(Icons.Default.QrCodeScanner, contentDescription = null)
+                        Icon(
+                            Icons.Default.QrCodeScanner,
+                            contentDescription = null
+                        )
                     },
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { onSubmit() }),
+                    keyboardOptions = KeyboardOptions(
+                        imeAction = ImeAction.Done
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onDone = { onSubmit() }
+                    ),
                 )
 
                 PrimaryActionButton(
@@ -117,22 +127,29 @@ fun ScannerScreen(
 
                     ScanDisplayResult.ApiPending -> {
                         ResultCard(
-                            text = "Código escaneado: ${state.lastScannedCode}\n" + stringResource(R.string.scanner_api_pending),
+                            text = "Código escaneado: ${state.lastScannedCode}\n" +
+                                    stringResource(R.string.scanner_api_pending),
                             tone = ResultTone.Info
                         )
                     }
 
-                    ScanDisplayResult.Valid ->
+                    ScanDisplayResult.Valid -> {
                         ResultCard(
-                            text = stringResource(R.string.scanner_valid) + "\nCódigo: ${state.lastScannedCode}",
+                            text = (state.message
+                                ?: stringResource(R.string.scanner_valid)) +
+                                    "\nCódigo: ${state.lastScannedCode}",
                             tone = ResultTone.Success
                         )
+                    }
 
-                    ScanDisplayResult.Invalid ->
+                    ScanDisplayResult.Invalid -> {
                         ResultCard(
-                            text = stringResource(R.string.scanner_invalid) + "\nCódigo: ${state.lastScannedCode}",
+                            text = (state.message
+                                ?: stringResource(R.string.scanner_invalid)) +
+                                    "\nCódigo: ${state.lastScannedCode}",
                             tone = ResultTone.Error
                         )
+                    }
                 }
 
                 if (state.result != ScanDisplayResult.Ready) {

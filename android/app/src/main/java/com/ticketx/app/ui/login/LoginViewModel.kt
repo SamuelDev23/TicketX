@@ -1,11 +1,14 @@
+
 package com.ticketx.app.ui.login
 
+import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.ticketx.app.BuildConfig
+import com.ticketx.app.data.local.SessionManager
 import com.ticketx.app.data.remote.RetrofitClient
 import com.ticketx.app.data.repository.AuthRepositoryImpl
 import com.ticketx.app.domain.repository.AuthRepository
@@ -25,8 +28,14 @@ data class LocalDemoCredentials(
 )
 
 class LoginViewModel(
-    private val authRepository: AuthRepository = AuthRepositoryImpl(RetrofitClient.api),
-) : ViewModel() {
+    application: Application,
+) : AndroidViewModel(application) {
+
+    private val authRepository: AuthRepository =
+        AuthRepositoryImpl(
+            api = RetrofitClient.getApi(application),
+            sessionManager = SessionManager(application),
+        )
 
     var state: LoginUiState by mutableStateOf(
         LoginUiState(
@@ -59,31 +68,46 @@ class LoginViewModel(
         val password = state.password.trim()
 
         if (email.isBlank() || password.isBlank()) {
-            state = state.copy(message = "Introduce tu correo y contraseña.")
+            state = state.copy(
+                message = "Introduce tu correo y contraseña.",
+            )
             return
         }
 
-        state = state.copy(isLoading = true, message = null)
+        state = state.copy(
+            isLoading = true,
+            message = null,
+        )
 
         viewModelScope.launch {
             val result = authRepository.login(email, password)
+
             if (result.isSuccess) {
-                state = state.copy(isLoading = false, message = null)
+                state = state.copy(
+                    isLoading = false,
+                    message = null,
+                )
                 onSuccess()
             } else {
                 val demo = state.localDemoCredentials
+
                 if (
                     BuildConfig.DEBUG &&
                     demo != null &&
                     email == demo.username &&
                     password == demo.password
                 ) {
-                    state = state.copy(isLoading = false, message = null)
+                    state = state.copy(
+                        isLoading = false,
+                        message = null,
+                    )
                     onSuccess()
                 } else {
-                    val errorMsg = result.exceptionOrNull()?.message
-                        ?: "Credenciales incorrectas o usuario sin permisos."
-                    state = state.copy(isLoading = false, message = errorMsg)
+                    state = state.copy(
+                        isLoading = false,
+                        message = result.exceptionOrNull()?.message
+                            ?: "Credenciales incorrectas o usuario sin permisos.",
+                    )
                 }
             }
         }
