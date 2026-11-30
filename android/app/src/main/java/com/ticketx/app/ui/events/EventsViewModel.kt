@@ -22,7 +22,7 @@ data class EventsUiState(
 )
 
 class EventsViewModel : ViewModel() {
-    var state by mutableStateOf(EventsUiState())
+    var state: EventsUiState by mutableStateOf(EventsUiState())
         private set
 
     fun refresh() {

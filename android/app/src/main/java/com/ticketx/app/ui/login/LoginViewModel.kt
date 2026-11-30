@@ -4,11 +4,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.ticketx.app.BuildConfig
+import com.ticketx.app.data.remote.RetrofitClient
+import com.ticketx.app.data.repository.AuthRepositoryImpl
+import com.ticketx.app.domain.repository.AuthRepository
+import kotlinx.coroutines.launch
 
 data class LoginUiState(
-    val employeeId: String = "",
+    val email: String = "",
     val password: String = "",
+    val isLoading: Boolean = false,
     val message: String? = null,
     val localDemoCredentials: LocalDemoCredentials? = null,
 )
@@ -18,8 +24,11 @@ data class LocalDemoCredentials(
     val password: String,
 )
 
-class LoginViewModel : ViewModel() {
-    var state by mutableStateOf(
+class LoginViewModel(
+    private val authRepository: AuthRepository = AuthRepositoryImpl(RetrofitClient.api),
+) : ViewModel() {
+
+    var state: LoginUiState by mutableStateOf(
         LoginUiState(
             localDemoCredentials = if (
                 BuildConfig.DEBUG &&
@@ -37,38 +46,46 @@ class LoginViewModel : ViewModel() {
     )
         private set
 
-    fun updateEmployeeId(value: String) {
-        state = state.copy(employeeId = value, message = null)
+    fun updateEmail(value: String) {
+        state = state.copy(email = value, message = null)
     }
 
     fun updatePassword(value: String) {
         state = state.copy(password = value, message = null)
     }
 
-    fun submit(): Boolean {
-        if (state.employeeId.isBlank() || state.password.isBlank()) {
-            state = state.copy(message = "Introduce tu usuario y contraseña.")
-            return false
+    fun submit(onSuccess: () -> Unit) {
+        val email = state.email.trim()
+        val password = state.password.trim()
+
+        if (email.isBlank() || password.isBlank()) {
+            state = state.copy(message = "Introduce tu correo y contraseña.")
+            return
         }
 
-        val credentials = state.localDemoCredentials
-        if (
-            BuildConfig.DEBUG &&
-            credentials != null &&
-            state.employeeId.trim() == credentials.username &&
-            state.password == credentials.password
-        ) {
-            state = state.copy(message = null)
-            return true
-        }
+        state = state.copy(isLoading = true, message = null)
 
-        state = state.copy(
-            message = if (BuildConfig.DEBUG) {
-                "Usuario o contraseña local incorrectos."
+        viewModelScope.launch {
+            val result = authRepository.login(email, password)
+            if (result.isSuccess) {
+                state = state.copy(isLoading = false, message = null)
+                onSuccess()
             } else {
-                "El inicio de sesión real aún requiere el endpoint de la API."
-            },
-        )
-        return false
+                val demo = state.localDemoCredentials
+                if (
+                    BuildConfig.DEBUG &&
+                    demo != null &&
+                    email == demo.username &&
+                    password == demo.password
+                ) {
+                    state = state.copy(isLoading = false, message = null)
+                    onSuccess()
+                } else {
+                    val errorMsg = result.exceptionOrNull()?.message
+                        ?: "Credenciales incorrectas o usuario sin permisos."
+                    state = state.copy(isLoading = false, message = errorMsg)
+                }
+            }
+        }
     }
 }

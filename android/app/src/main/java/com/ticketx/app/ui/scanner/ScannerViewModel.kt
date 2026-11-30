@@ -15,22 +15,34 @@ sealed interface ScanDisplayResult {
 
 data class ScannerUiState(
     val qrCode: String = "",
+    val lastScannedCode: String = "",
     val result: ScanDisplayResult = ScanDisplayResult.Ready,
 )
 
 class ScannerViewModel : ViewModel() {
-    var state by mutableStateOf(ScannerUiState())
+    var state: ScannerUiState by mutableStateOf(ScannerUiState())
         private set
 
     fun updateQrCode(value: String) {
-        state = state.copy(qrCode = value, result = ScanDisplayResult.Ready)
+        val cleanValue = value.replace("\n", "").replace("\r", "")
+        state = state.copy(qrCode = cleanValue)
+
+        if (value.contains("\n") || value.contains("\r")) {
+            submit()
+        }
     }
 
     fun submit() {
+        val codeToValidate = state.qrCode.trim()
+        if (codeToValidate.isBlank()) {
+            state = state.copy(result = ScanDisplayResult.MissingCode)
+            return
+        }
+
         state = state.copy(
-            result = if (state.qrCode.isBlank()) {
-                ScanDisplayResult.MissingCode
-            } else if (state.qrCode == "TICKET-VALIDO-001") {
+            lastScannedCode = codeToValidate,
+            qrCode = "",
+            result = if (codeToValidate == "TICKET-VALIDO-001") {
                 ScanDisplayResult.Valid
             } else {
                 ScanDisplayResult.Invalid

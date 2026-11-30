@@ -47,10 +47,10 @@ fun TicketXNavigation() {
             val viewModel: LoginViewModel = viewModel()
             LoginScreen(
                 state = viewModel.state,
-                onEmployeeIdChanged = viewModel::updateEmployeeId,
+                onEmailChanged = viewModel::updateEmail,
                 onPasswordChanged = viewModel::updatePassword,
                 onSubmit = {
-                    if (viewModel.submit()) {
+                    viewModel.submit {
                         navController.navigate(AppRoute.Events) {
                             popUpTo(AppRoute.Login) { inclusive = true }
                         }
@@ -80,7 +80,6 @@ fun TicketXNavigation() {
                 state = viewModel.state,
                 onQrChanged = viewModel::updateQrCode,
                 onSubmit = viewModel::submit,
-                onNextScan = viewModel::prepareNextScan,
                 onBack = { navController.popBackStack() },
             )
         }
