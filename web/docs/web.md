@@ -38,19 +38,43 @@ Si el usuario cancela el pago, la ruta `/pago/cancelado` elimina la reserva y li
 
 Todas las rutas utilizan /api/v1
 
-| Método | Ruta | Función |
-| --- | --- | --- |
-| `GET` | /api/v1/health | Comprueba el estado del servicio |
-| `POST` | /api/v1/auth/login | Realiza el inicio de sesión |
-| `POST` | /api/v1/auth/logout | Solicita el cierre de sesión |
+| Método | Ruta | Función | 
+| --- | --- | --- | 
+| `GET` | /api/v1/health | Comprueba el estado del servicio | 
+| `POST` | /api/v1/auth/login | Realiza el inicio de sesión | 
+| `GET` | /api/v1/auth/logout | Solicita el cierre de sesión |
 | `GET` | /api/v1/eventos | Obtiene el listado de eventos |
 | `GET` | /api/v1/eventos/{id} | Consulta un evento por su identificador |
 | `GET` | /api/v1/tipos-entrada/{id}/tipos-entrada | Obtiene los tipos de entrada de un evento |
 | `GET` | /api/v1/tipos-entrada/{id} | Consulta un tipo de entrada por su identificador |
 | `GET` | /api/v1/eventos/{id}/entradas | Consulta las estadísticas de entradas de un evento |
-| `POST` | /api/v1/auth/validacionentrada | Endpoint destinado a la validación de entradas |
+| `POST` | /api/v1/auth/validacionentrada | Endpoint destinado a la validación de entradas | 
+| `POST` | /api/v1/entradas/vender | Endpoint para vender entradas |
 
 El parámetro {id} representa el identificador numérico del recurso solicitado.
+
+### Ejemplos de parametros para las rutas POST
+
+#### Login /api/v1/auth/login
+
+```json
+{
+    "correo": "admin@ticketx.com",
+    "password": "123456"
+}
+```
+
+#### Venta entrada /api/v1/entradas/vender
+
+```json
+{
+    "id_evento": id,
+    "entradas": [
+        {"tipo_id":1 , "cantidad": 3 }
+    ]
+}
+```
+
 
 ## Autenticación
 
