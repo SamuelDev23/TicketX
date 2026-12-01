@@ -1,0 +1,55 @@
+# Compilaciones
+build/
+build-*/
+cmake-build-*/
+dist/
+
+#Arhivos generados por CMake
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+Makefile
+build.ninja
+.ninja_*
+compile_commands.json
+install_manifest.txt
+
+# Configuración local de Qt Creator y editores
+*.user
+*.user.*
+CMakeUserPresets.json
+.qtcreator/
+.vscode/
+.idea/
+
+# Binario y objetos
+*.exe
+*.dll
+*.dylib
+*.so
+*.so.*
+*.a
+*.lib
+*.o
+*.obj
+*.pdb
+*.ilk
+*.app/
+*.dSYM/
+
+# Entornos y cachés Python
+.venv*/
+__pycache__/
+*.pyc
+
+# Secretos y registros 
+.env
+.env.*
+!.env.example
+*.log
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+Desktop.ini
