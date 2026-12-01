@@ -59,7 +59,7 @@ $routes->post('api/v1/auth/login', 'Api\V1\Auth::login');
 $routes->group('api/v1/', ['filter' => 'apiAuth'], static function($routes) {
 
     //Ruta logout
-    $routes->post('auth/logout', 'Api\V1\Auth::logout');
+    $routes->get('auth/logout', 'Api\V1\Auth::logout');
 
     // Rutas para eventos
     $routes->get('eventos', 'Api\V1\Eventos::index');
