@@ -102,17 +102,7 @@ fun LoginScreen(
                     onClick = onSubmit,
                 )
             }
-            if (state.localDemoCredentials != null) {
-                Text(
-                    text = stringResource(
-                        R.string.login_local_demo,
-                        state.localDemoCredentials.username,
-                        state.localDemoCredentials.password,
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
+
         }
     }
 }
