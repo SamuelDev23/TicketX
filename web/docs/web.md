@@ -75,6 +75,14 @@ El parámetro {id} representa el identificador numérico del recurso solicitado.
 }
 ```
 
+#### Validacion de entradas /api/v1/auth/validacionentrada
+
+```json
+{
+    "codigo_qr": string,
+    "id_evento": int,
+}
+```
 
 ## Autenticación
 
