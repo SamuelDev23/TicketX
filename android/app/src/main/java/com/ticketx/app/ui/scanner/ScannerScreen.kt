@@ -1,7 +1,10 @@
 
 package com.ticketx.app.ui.scanner
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,7 +26,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -34,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import com.ticketx.app.R
 import com.ticketx.app.ui.components.AppHeader
 import com.ticketx.app.ui.components.PrimaryActionButton
+import kotlinx.coroutines.delay
 
 @Composable
 fun ScannerScreen(
@@ -44,122 +51,157 @@ fun ScannerScreen(
     onBack: () -> Unit,
 ) {
     val focusRequester = remember { FocusRequester() }
+    var showRedFlash by remember { mutableStateOf(false) }
+
+    LaunchedEffect(state.result) {
+        if (state.result == ScanDisplayResult.Invalid || state.result == ScanDisplayResult.MissingCode) {
+            showRedFlash = true
+            delay(500)
+            showRedFlash = false
+        }
+    }
 
     LaunchedEffect(Unit) {
         focusRequester.requestFocus()
     }
 
+    val borderColor = when (state.result) {
+        ScanDisplayResult.Valid -> Color(0xFF168443)
+        ScanDisplayResult.Invalid, ScanDisplayResult.MissingCode -> MaterialTheme.colorScheme.error
+        else -> Color.Transparent
+    }
+
+    val borderWidth = 12.dp
+
     Surface(modifier = Modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier.fillMaxSize()
-        ) {
-            AppHeader(
-                title = "Lector de QR",
-                subtitle = "Escanea la entrada"
-            )
-
+        Box(modifier = Modifier.fillMaxSize()) {
             Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 20.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.fillMaxSize()
             ) {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.back)
-                    )
-                }
-
-                Text(
-                    text = stringResource(R.string.scanner_title),
-                    style = MaterialTheme.typography.headlineSmall,
+                AppHeader(
+                    title = "Lector de QR",
+                    subtitle = "Escanea la entrada"
                 )
 
-                Text(
-                    text = stringResource(R.string.scanner_event, eventId),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-
-                OutlinedTextField(
-                    value = state.qrCode,
-                    onValueChange = onQrChanged,
+                Column(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .focusRequester(focusRequester),
-                    label = {
-                        Text(stringResource(R.string.scanner_input))
-                    },
-                    leadingIcon = {
+                        .fillMaxSize()
+                        .padding(horizontal = 20.dp, vertical = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    IconButton(onClick = onBack) {
                         Icon(
-                            Icons.Default.QrCodeScanner,
-                            contentDescription = null
-                        )
-                    },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(
-                        imeAction = ImeAction.Done
-                    ),
-                    keyboardActions = KeyboardActions(
-                        onDone = { onSubmit() }
-                    ),
-                )
-
-                PrimaryActionButton(
-                    text = stringResource(R.string.scanner_validate),
-                    onClick = onSubmit,
-                )
-
-                when (state.result) {
-                    ScanDisplayResult.Ready -> {
-                        Text(
-                            text = stringResource(R.string.scanner_ready),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.back)
                         )
                     }
 
-                    ScanDisplayResult.MissingCode -> {
-                        ResultCard(
-                            text = stringResource(R.string.scanner_missing),
-                            tone = ResultTone.Error
-                        )
-                    }
-
-                    ScanDisplayResult.ApiPending -> {
-                        ResultCard(
-                            text = "Código escaneado: ${state.lastScannedCode}\n" +
-                                    stringResource(R.string.scanner_api_pending),
-                            tone = ResultTone.Info
-                        )
-                    }
-
-                    ScanDisplayResult.Valid -> {
-                        ResultCard(
-                            text = (state.message
-                                ?: stringResource(R.string.scanner_valid)) +
-                                    "\nCódigo: ${state.lastScannedCode}",
-                            tone = ResultTone.Success
-                        )
-                    }
-
-                    ScanDisplayResult.Invalid -> {
-                        ResultCard(
-                            text = (state.message
-                                ?: stringResource(R.string.scanner_invalid)) +
-                                    "\nCódigo: ${state.lastScannedCode}",
-                            tone = ResultTone.Error
-                        )
-                    }
-                }
-
-                if (state.result != ScanDisplayResult.Ready) {
                     Text(
-                        text = "Listo para escanear el siguiente código QR...",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(top = 4.dp)
+                        text = stringResource(R.string.scanner_title),
+                        style = MaterialTheme.typography.headlineSmall,
                     )
+
+                    Text(
+                        text = stringResource(R.string.scanner_event, eventId),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+
+                    OutlinedTextField(
+                        value = state.qrCode,
+                        onValueChange = onQrChanged,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .focusRequester(focusRequester),
+                        label = {
+                            Text(stringResource(R.string.scanner_input))
+                        },
+                        leadingIcon = {
+                            Icon(
+                                Icons.Default.QrCodeScanner,
+                                contentDescription = null
+                            )
+                        },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(
+                            imeAction = ImeAction.Done
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onDone = { onSubmit() }
+                        ),
+                    )
+
+                    PrimaryActionButton(
+                        text = stringResource(R.string.scanner_validate),
+                        onClick = onSubmit,
+                    )
+
+                    when (state.result) {
+                        ScanDisplayResult.Ready -> {
+                            Text(
+                                text = stringResource(R.string.scanner_ready),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+
+                        ScanDisplayResult.MissingCode -> {
+                            ResultCard(
+                                text = stringResource(R.string.scanner_missing),
+                                tone = ResultTone.Error
+                            )
+                        }
+
+                        ScanDisplayResult.ApiPending -> {
+                            ResultCard(
+                                text = "Código escaneado: ${state.lastScannedCode}\n" +
+                                        stringResource(R.string.scanner_api_pending),
+                                tone = ResultTone.Info
+                            )
+                        }
+
+                        ScanDisplayResult.Valid -> {
+                            ResultCard(
+                                text = (state.message
+                                    ?: stringResource(R.string.scanner_valid)) +
+                                        "\nCódigo: ${state.lastScannedCode}",
+                                tone = ResultTone.Success
+                            )
+                        }
+
+                        ScanDisplayResult.Invalid -> {
+                            ResultCard(
+                                text = (state.message
+                                    ?: stringResource(R.string.scanner_invalid)) +
+                                        "\nCódigo: ${state.lastScannedCode}",
+                                tone = ResultTone.Error
+                            )
+                        }
+                    }
+
+                    if (state.result != ScanDisplayResult.Ready) {
+                        Text(
+                            text = "Listo para escanear el siguiente código QR...",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(top = 4.dp)
+                        )
+                    }
                 }
+            }
+
+            if (showRedFlash) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Red.copy(alpha = 0.35f))
+                )
+            }
+
+            if (borderColor != Color.Transparent) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .border(width = borderWidth, color = borderColor)
+                )
             }
         }
     }
@@ -190,7 +232,7 @@ private fun ResultCard(
     ) {
         Column(
             modifier = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             Icon(
                 imageVector = when (tone) {
