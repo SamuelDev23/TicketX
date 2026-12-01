@@ -51,13 +51,23 @@ fun ScannerScreen(
     onBack: () -> Unit,
 ) {
     val focusRequester = remember { FocusRequester() }
-    var showRedFlash by remember { mutableStateOf(false) }
+    var flashColor by remember { mutableStateOf<Color?>(null) }
 
     LaunchedEffect(state.result) {
-        if (state.result == ScanDisplayResult.Invalid || state.result == ScanDisplayResult.MissingCode) {
-            showRedFlash = true
-            delay(500)
-            showRedFlash = false
+        when (state.result) {
+            ScanDisplayResult.Invalid, ScanDisplayResult.MissingCode -> {
+                flashColor = Color.Red.copy(alpha = 0.35f)
+                delay(500)
+                flashColor = null
+            }
+            ScanDisplayResult.Valid -> {
+                flashColor = Color(0xFF168443).copy(alpha = 0.35f)
+                delay(500)
+                flashColor = null
+            }
+            else -> {
+                flashColor = null
+            }
         }
     }
 
@@ -188,11 +198,11 @@ fun ScannerScreen(
                 }
             }
 
-            if (showRedFlash) {
+            flashColor?.let { color ->
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color.Red.copy(alpha = 0.35f))
+                        .background(color)
                 )
             }
 
