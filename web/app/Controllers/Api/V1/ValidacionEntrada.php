@@ -24,9 +24,7 @@ class ValidacionEntrada extends BaseController
        $usuario = $this->db->table('tokens_acceso ta')
             ->select('u.id, u.nombre, u.apellidos, u.rol')
             ->join('usuarios u', 'u.id = ta.usuario_id')
-            ->where('ta.token_hash', hash('sha256', $token))
-            ->where('ta.expires_at >', date('Y-m-d H:i:s'))
-            ->where('ta.revoked_at', null)
+            ->where('ta.token_hash', $token)
             ->get()->getRowArray();
 
         if ($usuario === null || ! in_array($usuario['rol'], ['empleado', 'administrador'], true)) {

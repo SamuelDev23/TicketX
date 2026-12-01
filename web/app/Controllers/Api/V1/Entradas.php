@@ -120,7 +120,6 @@ class Entradas extends BaseController
         foreach ($entradas as $entrada) {
             for ($i = 0; $i < $entrada['cantidad']; $i++) {
                 
-                //TODO: el user id no debe ser el usuario que realiza la venta
                 $codigoQR = hash('sha256', 'TAQUILLA' . ':' . $clientID . ':' . $eventID . ':' . bin2hex(random_bytes(16)));
                 $db->table('entradas')->insert([
                     'usuario_id'      => $clientID,    
