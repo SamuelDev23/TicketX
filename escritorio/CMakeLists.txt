@@ -89,21 +89,7 @@ qt_add_qml_module(appEventikDesktop
         qrgenerator.h qrgenerator.cpp
         qrcodegen.hpp qrcodegen.cpp
         apiconfig.h
-        RESOURCES
-        desktop.md
 
-)
-
-# ---------------------------------------------------------
-# Recursos
-# ---------------------------------------------------------
-
-qt_add_resources(appEventikDesktop "datos_prueba"
-    PREFIX "/"
-
-    FILES
-        eventos.json
-        qr-prueba.png
 )
 
 # ---------------------------------------------------------
