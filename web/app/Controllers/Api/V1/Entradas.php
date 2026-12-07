@@ -108,15 +108,60 @@ class Entradas extends BaseController
         // escribimos en la base de datos las entradas vendidas
         $db = db_connect();
 
+        $totalSolicitadas = 0;
+        foreach ($entradas as $entrada) {
+            $totalSolicitadas += $entrada['cantidad'];
+        }
+
         $client = $db->table('usuarios')->select('id')->where('nombre', 'TAQUILLA')->get()->getRowArray();
         $clientID = $client['id'] ?? null;
-
 
         $cont_respuesta = [
             'entradas' => []
         ];
 
-        $db->transStart();
+        $db->transBegin();
+
+        // Bloqueamos la fila del evento para evitar ventas concurrentes por encima del aforo.
+        $evento = $db->query(
+            'SELECT id, aforo FROM eventos WHERE id = ? FOR UPDATE',
+            [$eventID]
+        )->getRowArray();
+
+        if (!$evento) {
+            $db->transRollback();
+            return $this->response->setStatusCode(404)->setJSON([
+                'correcto' => false,
+                'error'    => 'El evento no existe.',
+                'mensaje'  => 'El evento no existe.',
+            ]);
+        }
+
+        $vendidasRow = $db->query(
+            'SELECT COUNT(e.id) AS total
+             FROM entradas e
+             INNER JOIN tipos_entrada te ON te.id = e.tipo_entrada_id
+             WHERE te.evento_id = ?',
+            [$eventID]
+        )->getRowArray();
+
+        $vendidas = (int) ($vendidasRow['total'] ?? 0);
+        $aforo = (int) ($evento['aforo'] ?? 0);
+        $disponibles = max(0, $aforo - $vendidas);
+
+        if ($vendidas + $totalSolicitadas > $aforo) {
+            $db->transRollback();
+            $detalle = $disponibles === 0
+                ? 'Aforo completo: no quedan entradas disponibles para este evento.'
+                : "Aforo insuficiente: solo quedan {$disponibles} entrada(s) disponible(s).";
+
+            return $this->response->setStatusCode(409)->setJSON([
+                'correcto' => false,
+                'error'    => $detalle,
+                'mensaje'  => $detalle,
+            ]);
+        }
+
         foreach ($entradas as $entrada) {
             for ($i = 0; $i < $entrada['cantidad']; $i++) {
                 
@@ -137,16 +182,15 @@ class Entradas extends BaseController
             }
         }
 
-
-        $db->transComplete();
-        $resultado = $db->transStatus();
-
-        if ($resultado === false) {
+        if ($db->transStatus() === false) {
+            $db->transRollback();
             return $this->response->setStatusCode(500)->setJSON([
                 'correcto' => false,
                 'mensaje' => 'Error al procesar la venta de entradas, prueba otra vez'
             ]);
         }
+
+        $db->transCommit();
 
         $cont_respuesta['id_evento'] = $eventID;
         $cont_respuesta['total_entradas'] = count($cont_respuesta['entradas']);
