@@ -1,3 +1,4 @@
+
 import java.net.URI
 
 plugins {
@@ -7,13 +8,19 @@ plugins {
 }
 
 val configuredBaseUrl = providers.gradleProperty("TICKETX_API_BASE_URL").orNull
+
 if (configuredBaseUrl != null) {
     val uri = URI.create(configuredBaseUrl)
     require(
-        uri.scheme == "https" && uri.host != null && uri.userInfo == null &&
-                uri.query == null && uri.fragment == null &&
+        uri.scheme in listOf("http", "https") &&
+                uri.host != null &&
+                uri.userInfo == null &&
+                uri.query == null &&
+                uri.fragment == null &&
                 configuredBaseUrl.none { it == '"' || it == '\\' }
-    ) { "TICKETX_API_BASE_URL debe ser una URL HTTPS sin credenciales, consulta ni fragmento." }
+    ) {
+        "TICKETX_API_BASE_URL debe ser una URL HTTP o HTTPS válida."
+    }
 }
 
 android {
@@ -36,13 +43,18 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
-            val baseUrl = configuredBaseUrl ?: "http://10.0.2.2:8080"
+
+            val baseUrl = configuredBaseUrl
+                ?: "http://10.0.2.2:8080/"
+
             buildConfigField("String", "API_BASE_URL", "\"$baseUrl\"")
             buildConfigField("String", "LOCAL_DEMO_USERNAME", "\"empleado\"")
             buildConfigField("String", "LOCAL_DEMO_PASSWORD", "\"TicketXLocal2026!\"")
         }
+
         release {
             val baseUrl = configuredBaseUrl.orEmpty()
+
             buildConfigField("String", "API_BASE_URL", "\"$baseUrl\"")
             buildConfigField("String", "LOCAL_DEMO_USERNAME", "\"\"")
             buildConfigField("String", "LOCAL_DEMO_PASSWORD", "\"\"")

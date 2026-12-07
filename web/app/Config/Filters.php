@@ -2,6 +2,8 @@
 
 namespace Config;
 
+use App\Filters\ErpAdminFilter;
+use App\Filters\ApiAuthFilter;
 use CodeIgniter\Config\Filters as BaseFilters;
 use CodeIgniter\Filters\Cors;
 use CodeIgniter\Filters\CSRF;
@@ -34,6 +36,8 @@ class Filters extends BaseFilters
         'forcehttps'    => ForceHTTPS::class,
         'pagecache'     => PageCache::class,
         'performance'   => PerformanceMetrics::class,
+        'erpAdmin'      => ErpAdminFilter::class,
+        'apiAuth' => ApiAuthFilter::class,
     ];
 
     /**
