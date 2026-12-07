@@ -127,6 +127,9 @@ fun TicketXNavigation() {
                 onSubmit = {
                     viewModel.submit(eventId)
                 },
+                onNextScan = {
+                    viewModel.prepareNextScan()
+                },
                 onBack = {
                     navController.popBackStack()
                 },
