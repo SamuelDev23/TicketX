@@ -55,7 +55,7 @@ class Profile extends BaseController
         $catalog = new EventCatalog();
         $ticketsByEvent = [];
         foreach ($rows as $row) {
-            $event = $catalog->find((int) $row['evento_id']);
+            $event = $catalog->find((int) $row['evento_id'], true);
             if ($event === null) {
                 continue;
             }
@@ -93,7 +93,7 @@ class Profile extends BaseController
              FROM entradas en INNER JOIN tipos_entrada te ON te.id = en.tipo_entrada_id
              INNER JOIN eventos e ON e.id = te.evento_id WHERE en.id = ?', [(int) $parts[0]]
         )->getRowArray();
-        $event = $row ? (new EventCatalog())->find((int) $row['evento_id']) : null;
+        $event = $row ? (new EventCatalog())->find((int) $row['evento_id'], true) : null;
         if ($row === null || $event === null) throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
 
         return view('profile/shared_ticket', [

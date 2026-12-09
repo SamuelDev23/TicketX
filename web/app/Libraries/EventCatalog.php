@@ -5,12 +5,18 @@ namespace App\Libraries;
 final class EventCatalog
 {
     /** @return list<array<string, mixed>> */
-    public function all(): array
+    public function all(bool $includeEnded = false): array
     {
         $db = db_connect();
-        $rows = $db->table('eventos')
+        $query = $db->table('eventos')
             ->where('estado', 'publicado')
-            ->where('eventos.aforo > (SELECT COUNT(*) FROM entradas en JOIN tipos_entrada te2 ON te2.id = en.tipo_entrada_id WHERE te2.evento_id = eventos.id)', null, false)
+            ->where('eventos.aforo > (SELECT COUNT(*) FROM entradas en JOIN tipos_entrada te2 ON te2.id = en.tipo_entrada_id WHERE te2.evento_id = eventos.id)', null, false);
+
+        if (! $includeEnded) {
+            $query->where('fecha_fin >=', date('Y-m-d H:i:s'));
+        }
+
+        $rows = $query
             ->orderBy('fecha_inicio', 'ASC')
             ->get()
             ->getResultArray();
@@ -81,9 +87,9 @@ final class EventCatalog
     }
 
     /** @return array<string, mixed>|null */
-    public function find(string $id): ?array
+    public function find(string $id, bool $includeEnded = false): ?array
     {
-        foreach ($this->all() as $event) {
+        foreach ($this->all($includeEnded) as $event) {
             if ((string) $event['id'] === $id) {
                 return $event;
             }

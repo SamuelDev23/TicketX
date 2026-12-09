@@ -4,6 +4,8 @@
 
 La web pública permite descubrir eventos, registrarse, iniciar sesión, consultar el perfil y comprar entradas.
 
+El catálogo y las fichas públicas solo incluyen eventos publicados, con aforo disponible y cuya fecha de fin no haya pasado. Las entradas ya compradas para eventos anteriores siguen disponibles desde el perfil.
+
 ## Checkout, reservas y cancelaciones
 
 El checkout comprueba la disponibilidad y crea una reserva temporal antes de enviar al usuario a Redsys o PayPal. La reserva bloquea las plazas durante 15 minutos.
