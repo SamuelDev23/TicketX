@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#18084a">
     <title><?= esc($this->renderSection('title')) ?> | TicketX ERP</title>
     <link rel="preload" href="<?= esc(asset_url('assets/fonts/InterVariable.woff2'), 'attr') ?>" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0">
     <link rel="stylesheet" href="<?= esc(asset_url('assets/css/ticketx.css'), 'attr') ?>">
     <script src="<?= esc(base_url('assets/erp.js'), 'attr') ?>" defer></script>
 </head>
@@ -25,7 +26,7 @@
     <div class="erp-shell">
         <aside class="erp-sidebar" id="erp-sidebar">
             <a class="erp-logo" href="<?= esc(url_to('erp-dashboard'), 'attr') ?>" aria-label="TicketX ERP">
-                <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M15 20 42 8l5 10a8 8 0 0 0 6 14l4 9-27 12-5-10a8 8 0 0 0-6-14l-4-9Z"/><path d="m23 23 18-8 3 6-18 8-3-6Zm7 15 18-8 3 6-18 8-3-6Z"/></svg>
+                <img src="<?= esc(asset_url('assets/images/logo.png'), 'attr') ?>" alt="TicketX ERP" class="erp-logo-img">
                 <span>TicketX <strong>ERP</strong></span>
             </a>
             <nav class="erp-nav" aria-label="Navegación ERP">

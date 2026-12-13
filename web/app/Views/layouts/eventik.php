@@ -24,7 +24,7 @@
     <main id="contenido"><?= $this->renderSection('content') ?></main>
     <footer class="site-footer">
         <div class="container footer-inner">
-            <a class="brand footer-brand" href="<?= esc(url_to('home'), 'attr') ?>"><span class="material-symbols-rounded brand-icon" aria-hidden="true">confirmation_number</span><span>Eventik</span></a>
+            <a class="brand footer-brand" href="<?= esc(url_to('home'), 'attr') ?>"><img src="<?= esc(asset_url('assets/images/logo.png'), 'attr') ?>" alt="Eventik" class="brand-logo"><span>Eventik</span></a>
             <p class="footer-tagline">Tus eventos favoritos,<br>siempre a un ticket de distancia.</p>
             <nav class="footer-nav" aria-label="Navegación del pie de página"><a href="<?= esc(url_to('home'), 'attr') ?>">Inicio</a><a href="<?= esc(url_to('events.index'), 'attr') ?>">Eventos</a><a href="<?= esc(url_to('home'), 'attr') ?>#categorias">Categorías</a><button type="button" data-info="tickets">Mis entradas</button><a href="<?= esc(url_to('contact'), 'attr') ?>">Contacto</a></nav>
             <div class="social-links" aria-label="Redes sociales">

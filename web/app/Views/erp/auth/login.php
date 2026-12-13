@@ -5,10 +5,7 @@
 <?= $this->section('content') ?>
 <section class="login-card" aria-labelledby="login-title">
     <div class="brand-lockup">
-        <svg class="brand-mark" viewBox="0 0 64 64" role="img" aria-label="TicketX">
-            <path d="M18 18.5 42.8 8l4 9.5a7 7 0 0 0 5.4 12.8l4 9.5L31.4 50.3l-4-9.5A7 7 0 0 0 22 28l-4-9.5Z"/>
-            <path d="m25.5 21.5 14.8-6.3 2.3 5.4-14.8 6.3-2.3-5.4Zm5.2 12.2 14.8-6.3 2.3 5.4L38 39.1l-7.3-5.4Z"/>
-        </svg>
+        <img src="<?= esc(asset_url('assets/images/logo.png'), 'attr') ?>" alt="TicketX ERP" class="erp-logo-img">
         <h1 id="login-title"><span>TicketX</span> <strong>ERP</strong></h1>
     </div>
 

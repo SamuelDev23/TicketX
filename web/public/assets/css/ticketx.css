@@ -90,7 +90,9 @@ button, summary, a { -webkit-tap-highlight-color: transparent; }
     text-decoration: none;
 }
 
-.erp-logo svg { width: 2.7rem; fill: none; stroke: currentColor; stroke-width: 2.6; }
+.erp-logo svg,
+.erp-logo-img { width: 2.7rem; height: auto; display: block; }
+.erp-logo svg { fill: none; stroke: currentColor; stroke-width: 2.6; }
 .erp-logo strong { color: #7a3bff; }
 .erp-nav { position: relative; z-index: 1; display: grid; gap: .4rem; padding: 1.3rem .75rem; }
 .erp-nav a {
@@ -197,7 +199,8 @@ button, summary, a { -webkit-tap-highlight-color: transparent; }
     box-shadow: 0 1px 3px rgba(40, 26, 99, .025);
 }
 .metric-card { display: flex; min-height: 108px; align-items: center; gap: 1rem; padding: 1.2rem; border-radius: .85rem; }
-.metric-icon { display: grid; width: 50px; height: 50px; flex: 0 0 auto; border-radius: .7rem; place-items: center; color: #651bf2; background: #f0e9ff; font-size: 1.5rem; font-weight: 800; }
+.metric-icon { display: grid; width: 50px; height: 50px; flex: 0 0 auto; border-radius: .7rem; place-items: center; color: #651bf2; background: #f0e9ff; font-size: 1.25rem; font-weight: 800; overflow: hidden; }
+.metric-icon.material-symbols-rounded { font-family: 'Material Symbols Rounded'; font-weight: normal; }
 .metric-card div { display: grid; }
 .metric-card small { color: #24254c; font-weight: 700; }
 .metric-card strong { color: #0d123d; font-size: clamp(1.45rem, 2.4vw, 1.9rem); line-height: 1.15; }

@@ -17,10 +17,10 @@
 </section>
 
 <section class="metric-grid" aria-label="Métricas principales">
-    <article class="metric-card"><span class="metric-icon">▣</span><div><small>Eventos</small><strong><?= number_format($metrics['events'], 0, ',', '.') ?></strong></div></article>
-    <article class="metric-card"><span class="metric-icon">◇</span><div><small>Tickets</small><strong><?= number_format($metrics['tickets'], 0, ',', '.') ?></strong></div></article>
-    <article class="metric-card"><span class="metric-icon">♙</span><div><small>Usuarios registrados</small><strong><?= number_format($metrics['users'], 0, ',', '.') ?></strong></div></article>
-    <article class="metric-card"><span class="metric-icon">▤</span><div><small>Empleados</small><strong><?= number_format($metrics['employees'], 0, ',', '.') ?></strong></div></article>
+    <article class="metric-card"><span class="metric-icon material-symbols-rounded" aria-hidden="true">event</span><div><small>Eventos</small><strong><?= number_format($metrics['events'], 0, ',', '.') ?></strong></div></article>
+    <article class="metric-card"><span class="metric-icon material-symbols-rounded" aria-hidden="true">confirmation_number</span><div><small>Tickets</small><strong><?= number_format($metrics['tickets'], 0, ',', '.') ?></strong></div></article>
+    <article class="metric-card"><span class="metric-icon material-symbols-rounded" aria-hidden="true">person</span><div><small>Usuarios registrados</small><strong><?= number_format($metrics['users'], 0, ',', '.') ?></strong></div></article>
+    <article class="metric-card"><span class="metric-icon material-symbols-rounded" aria-hidden="true">work</span><div><small>Empleados</small><strong><?= number_format($metrics['employees'], 0, ',', '.') ?></strong></div></article>
 </section>
 
 <section class="dashboard-grid">

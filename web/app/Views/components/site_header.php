@@ -6,7 +6,7 @@
 <header class="site-header">
     <div class="container header-inner">
         <a class="brand" href="<?= esc(url_to('home'), 'attr') ?>" aria-label="Eventik, inicio">
-            <span class="material-symbols-rounded brand-icon" aria-hidden="true">confirmation_number</span><span>Eventik</span>
+            <img src="<?= esc(asset_url('assets/images/logo.png'), 'attr') ?>" alt="Eventik" class="brand-logo"><span>Eventik</span>
         </a>
         <button class="menu-toggle icon-button" type="button" aria-controls="main-nav" aria-expanded="false" aria-label="Abrir menú">
             <span class="material-symbols-rounded" aria-hidden="true">menu</span>
