@@ -51,6 +51,7 @@ Según el área en la que vayas a trabajar, abre el módulo correspondiente y co
 | --- | --- | --- |
 | Android | `android` en Android Studio | [Android y Gradle](android/README.md) |
 | Web, API o ERP | `web` en tu editor PHP | [CodeIgniter 4 y ERP](web/README.md) |
+| Escritorio (taquilla local) | `escritorio` en Qt Creator o tu editor C++ | [Escritorio con Qt, C++ y QML](#65-escritorio-qt-c-y-qml) |
 
 > Estos enlaces apuntan directamente a los apartados originales del repositorio: **Entradas del proyecto**, **Arquitectura** y **Alcance inicial**.
 
@@ -140,14 +141,32 @@ Aplicación nativa desarrollada en Kotlin y compilada con Gradle Wrapper. Caract
 - Configuración mediante `gradle.properties`, `local.properties` y `settings.gradle.kts`.
 
 ### 6.5 Escritorio (Qt, C++ y QML)
-Aplicación de escritorio para punto de venta y gestión local, construida con el framework Qt. Incluye:
+Aplicación de escritorio para punto de venta y gestión local de taquilla, construida con el framework Qt 6. Se comunica con la API REST v1 (`/api/v1`) compartida con web y Android, y permite autenticar al personal, consultar eventos, registrar ventas e imprimir los códigos QR de las entradas mediante una impresora USB.
 
-- `main.cpp` — punto de entrada de la aplicación.
-- `Main.qml` — interfaz principal.
-- `EventsPage.qml`, `SalePage.qml`, `PaymentPage.qml` — pantallas de eventos, ventas y pagos.
-- `eventservice.cpp/h`, `saleservice.cpp/h`, `authservice.cpp/h` — servicios de lógica de negocio.
-- `usbprinter.cpp/h` — integración con impresora de tickets por USB.
-- `qrcodegen.cpp/hpp` y `qrgenerator.cpp/h` — generación de códigos QR para tickets.
+**Pantallas (QML):**
+- `Main.qml` — ventana principal (1200×800), gestiona el flujo entre selección de evento y venta, el login de taquilla y la impresión de entradas.
+- `EventsPage.qml` — listado y selección de eventos disponibles.
+- `SalePage.qml` — selección de tarifa, cantidad de entradas y confirmación de cobro.
+- `PaymentPage.qml` — pantalla de pago (disponible en el módulo QML).
+
+**Servicios de lógica (C++):**
+- `authservice.cpp/h` — autenticación contra `POST /auth/login`, gestiona el token de sesión y valida que el rol sea `empleado` o `administrador`.
+- `eventservice.cpp/h` — consulta de eventos desde la API.
+- `saleservice.cpp/h` — registro de ventas (`POST /ventas` o equivalente) y recepción de las entradas con sus códigos QR.
+- `usbprinter.cpp/h` — impresión de tickets por USB mediante **libusb-1.0**.
+- `qrcodegen.cpp/hpp` y `qrgenerator.cpp/h` — generación de códigos QR para las entradas.
+
+**Compilación:**
+El proyecto usa **CMake 3.18+**, C++17 y Qt 6 (Quick, Network, QuickControls2). En Windows se requiere configurar `LIBUSB_ROOT` si se usa una ruta personalizada de libusb. El ejecutable resultante es `appEventikDesktop`.
+
+**Configuración de la API:**
+La URL base se define en `escritorio/apiconfig.h` (`ApiConfig::BASE_URL`). Por defecto apunta al servidor de producción (`https://ifc302.iatic.es/api/v1`); para desarrollo local descomenta la línea de `http://localhost:8080/api/v1`.
+
+**Flujo de uso:**
+1. El operador inicia sesión con su cuenta de empleado o administrador.
+2. Selecciona un evento y una tarifa de entrada.
+3. Confirma la venta; el servicio registra la operación y devuelve las entradas con sus códigos QR.
+4. La aplicación envía cada entrada a la impresora USB y muestra la confirmación de impresión completada.
 
 ## Stack tecnológico
 
@@ -172,6 +191,17 @@ Aplicación de escritorio para punto de venta y gestión local, construida con e
 2. Consulta la guía [CodeIgniter 4 y ERP](web/README.md).
 3. Instala dependencias con **Composer** (`composer install`).
 4. Ejecuta el servidor con `php spark serve`.
+
+### Para trabajar en Escritorio (taquilla local)
+1. Abre la carpeta `escritorio` en **Qt Creator** o en tu editor C++.
+2. Requisitos: Qt 6 (mínimo 6.10) con los módulos **Quick**, **Network** y **QuickControls2**, y **libusb-1.0** para la impresora de tickets por USB.
+3. Configura la URL de la API en `escritorio/apiconfig.h` (por defecto apunta a `https://ifc302.iatic.es/api/v1`; descomenta la línea de `localhost:8080` para desarrollo local).
+4. Genera la compilación con **CMake**:
+   ```sh
+   cmake -S escritorio -B escritorio/build
+   cmake --build escritorio/build
+   ```
+5. Ejecuta el objetivo `appEventikDesktop` generado.
 
 ### Verificación rápida
 Desde cualquier cliente, comprueba que la API responde visitando:
