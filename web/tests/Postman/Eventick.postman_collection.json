@@ -12,15 +12,21 @@
       "request": {
         "method": "POST",
         "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"correo\": \"user@domain.com\",\r\n    \"password\": \"pwd\"\r\n}\r\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
         "url": {
-          "raw": "http://localhost:8080/api/v1/auth/login",
-          "protocol": "http",
+          "raw": "{{base_url}}api/v1/auth/login",
           "host": [
-            "localhost"
+            "{{base_url}}api"
           ],
-          "port": "8080",
           "path": [
-            "api",
             "v1",
             "auth",
             "login"
@@ -32,10 +38,28 @@
     {
       "name": "Logout",
       "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
         "method": "GET",
         "header": [],
         "url": {
-          "raw": ""
+          "raw": "{{base_url}}api/v1/auth/logout",
+          "host": [
+            "{{base_url}}api"
+          ],
+          "path": [
+            "v1",
+            "auth",
+            "logout"
+          ]
         }
       },
       "response": []
@@ -43,10 +67,36 @@
     {
       "name": "Eventos",
       "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
         "method": "GET",
         "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
         "url": {
-          "raw": ""
+          "raw": "{{base_url}}api/v1/eventos",
+          "host": [
+            "{{base_url}}api"
+          ],
+          "path": [
+            "v1",
+            "eventos"
+          ]
         }
       },
       "response": []
@@ -57,7 +107,15 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": ""
+          "raw": "{{base_url}}api/v1/eventos/1",
+          "host": [
+            "{{base_url}}api"
+          ],
+          "path": [
+            "v1",
+            "eventos",
+            "1"
+          ]
         }
       },
       "response": []
@@ -65,10 +123,22 @@
     {
       "name": "TIposEntrada",
       "request": {
+        "auth": {
+          "type": "noauth"
+        },
         "method": "GET",
         "header": [],
         "url": {
-          "raw": ""
+          "raw": "{{base_url}}api/v1/eventos/1/tipos-entrada",
+          "host": [
+            "{{base_url}}api"
+          ],
+          "path": [
+            "v1",
+            "eventos",
+            "1",
+            "tipos-entrada"
+          ]
         }
       },
       "response": []
@@ -76,10 +146,29 @@
     {
       "name": "Entradas",
       "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
         "method": "GET",
         "header": [],
         "url": {
-          "raw": ""
+          "raw": "{{base_url}}api/v1/eventos/1/entradas",
+          "host": [
+            "{{base_url}}api"
+          ],
+          "path": [
+            "v1",
+            "eventos",
+            "1",
+            "entradas"
+          ]
         }
       },
       "response": []
@@ -87,10 +176,80 @@
     {
       "name": "ValidacionEntrada",
       "request": {
-        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
         "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"codigo_qr\": \"wawawiwa\",\r\n    \"id_evento\": \"numero\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
         "url": {
-          "raw": ""
+          "raw": "{{base_url}}api/v1/validacionentrada",
+          "host": [
+            "{{base_url}}api"
+          ],
+          "path": [
+            "v1",
+            "validacionentrada"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Vender",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "",
+            "disabled": true
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"entradas\": [\r\n        {\"tipo_id\":1 , \"cantidad\": 3 }\r\n    ]\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}api/v1/entradas/vender",
+          "host": [
+            "{{base_url}}api"
+          ],
+          "path": [
+            "v1",
+            "entradas",
+            "vender"
+          ]
         }
       },
       "response": []
